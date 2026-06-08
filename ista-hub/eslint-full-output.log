@@ -1,0 +1,210 @@
+﻿
+> ista-hub@0.1.0 lint
+> eslint
+
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\get_table_options.js
+  2:19  warning  'parseUrl' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\prisma\seed.ts
+  22:9  warning  'stagiaireRole' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  82:9  warning  'idFiliere' is assigned a value but never used      @typescript-eslint/no-unused-vars
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\(auth)\forgot-password\page.tsx
+  46:14  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\(auth)\login\page.tsx
+   53:14  warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  119:63  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  217:21  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\(auth)\register\page.tsx
+    9:20  warning  'Mail' is defined but never used                                 @typescript-eslint/no-unused-vars
+    9:26  warning  'KeyRound' is defined but never used                             @typescript-eslint/no-unused-vars
+    9:45  warning  'Compass' is defined but never used                              @typescript-eslint/no-unused-vars
+    9:54  warning  'ShieldCheck' is defined but never used                          @typescript-eslint/no-unused-vars
+   86:14  warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  143:70  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\club-members\ClubMembersClient.tsx
+   10:3   warning  'Users' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+   48:7   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\club-members\ClubMembersClient.tsx:48:7
+  46 |   useEffect(() => {
+  47 |     if (selectedClubId !== "") {
+> 48 |       loadMembers(Number(selectedClubId));
+     |       ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  49 |     } else {
+  50 |       setMembers([]);
+  51 |     }  react-hooks/set-state-in-effect
+   52:6   warning  React Hook useEffect has a missing dependency: 'loadMembers'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 react-hooks/exhaustive-deps
+  128:51  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react/no-unescaped-entities
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\clubs\ClubsClient.tsx
+    3:20  warning  'useEffect' is defined but never used                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+    8:18  warning  'Compass' is defined but never used                                                                                                                                                                                                                                                      @typescript-eslint/no-unused-vars
+  158:34  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                          react/no-unescaped-entities
+  207:25  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\dashboard\DashboardClient.tsx
+   10:3    warning  'MapPin' is defined but never used                                                                                                 @typescript-eslint/no-unused-vars
+   11:3    warning  'Clock' is defined but never used                                                                                                  @typescript-eslint/no-unused-vars
+   12:3    warning  'ArrowUpRight' is defined but never used                                                                                           @typescript-eslint/no-unused-vars
+   13:3    warning  'TrendingUp' is defined but never used                                                                                             @typescript-eslint/no-unused-vars
+   17:3    warning  'CheckCircle' is defined but never used                                                                                            @typescript-eslint/no-unused-vars
+   97:6    warning  React Hook useEffect has missing dependencies: 'refreshCounts' and 'supabase'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  207:100  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                    react/no-unescaped-entities
+  294:96   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                    react/no-unescaped-entities
+  310:78   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                    react/no-unescaped-entities
+  320:79   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                    react/no-unescaped-entities
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\events\EventsClient.tsx
+   14:3    warning  'List' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+   19:3    warning  'Compass' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+   86:5    error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\events\EventsClient.tsx:86:5
+  84 |
+  85 |   useEffect(() => {
+> 86 |     loadEvents();
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  87 |   }, [categoryFilter]);
+  88 |
+  89 |   const handleSearchSubmit = (e: React.FormEvent) => {  react-hooks/set-state-in-effect
+   87:6    warning  React Hook useEffect has a missing dependency: 'loadEvents'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react-hooks/exhaustive-deps
+  393:103  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react/no-unescaped-entities
+  422:108  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react/no-unescaped-entities
+  483:36   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react/no-unescaped-entities
+  485:45   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react/no-unescaped-entities
+  491:107  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react/no-unescaped-entities
+  519:112  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              react/no-unescaped-entities
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\notifications\NotificationsClient.tsx
+  20:19  warning  'setLoading' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\opportunities\OpportunitiesClient.tsx
+  74:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\opportunities\OpportunitiesClient.tsx:74:5
+  72 |
+  73 |   useEffect(() => {
+> 74 |     loadOpportunities();
+     |     ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  75 |   }, [loadOpportunities]);
+  76 |
+  77 |   const handleSearchSubmit = (e: React.FormEvent) => {  react-hooks/set-state-in-effect
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\page.tsx
+   19:3    warning  'Search' is defined but never used                               @typescript-eslint/no-unused-vars
+   22:3    warning  'Award' is defined but never used                                @typescript-eslint/no-unused-vars
+  177:80   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  283:16   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  286:62   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  324:77   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  329:18   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  372:111  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  475:87   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  541:134  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  555:96   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  557:31   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  637:51   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  637:118  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  637:133  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  702:25   error    Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\profiles\ProfilesClient.tsx
+  13:3   warning  'UserCheck' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+  44:10  warning  'total' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  84:5   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\profiles\ProfilesClient.tsx:84:5
+  82 |
+  83 |   useEffect(() => {
+> 84 |     loadData(page, search, roleFilter);
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  85 |   }, [page, roleFilter]);
+  86 |
+  87 |   const handleSearchSubmit = (e: React.FormEvent) => {  react-hooks/set-state-in-effect
+  85:6   warning  React Hook useEffect has missing dependencies: 'loadData' and 'search'. Either include them or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/exhaustive-deps
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\registrations\RegistrationsClient.tsx
+  39:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\registrations\RegistrationsClient.tsx:39:5
+  37 |
+  38 |    useEffect(() => {
+> 39 |     loadRegistrations();
+     |     ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  40 |   }, [loadRegistrations]);
+  41 |
+  42 | const handleUpdateStatus = async (id: number, status: "approved" | "rejected") => {  react-hooks/set-state-in-effect
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\resources\ResourcesClient.tsx
+  65:5  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\resources\ResourcesClient.tsx:65:5
+  63 |
+  64 |   useEffect(() => {
+> 65 |     loadResources();
+     |     ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  66 |   }, [categoryFilter]);
+  67 |
+  68 |   const handleSearchSubmit = (e: React.FormEvent) => {  react-hooks/set-state-in-effect
+  66:6  warning  React Hook useEffect has a missing dependency: 'loadResources'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react-hooks/exhaustive-deps
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\app\settings\page.tsx
+    8:10   warning  'Select' is defined but never used                               @typescript-eslint/no-unused-vars
+   52:36   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+   52:51   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+   67:66   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  126:62   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  133:101  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  183:86   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\components\providers\AuthProvider.tsx
+   8:15  warning  'Session' is defined but never used                                                                                                   @typescript-eslint/no-unused-vars
+  74:6   warning  React Hook useEffect has missing dependencies: 'loadProfile' and 'supabase.auth'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\Administrator\ista HUb Kt\ista-hub\src\components\ui\avatar.tsx
+  23:3  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  23:3  warning  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                                                                jsx-a11y/alt-text
+
+Γ£û 77 problems (41 errors, 36 warnings)
+

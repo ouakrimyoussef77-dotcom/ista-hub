@@ -1,0 +1,117 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { toast } from "sonner";
+import { KeyRound, Mail, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+
+const forgotSchema = z.object({
+  email: z.string().email({ message: "Veuillez saisir une adresse email valide." }),
+});
+
+type ForgotSchemaType = z.infer<typeof forgotSchema>;
+
+export default function ForgotPasswordPage() {
+  const [loading, setLoading] = useState(false);
+  const supabase = createClient();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ForgotSchemaType>({
+    resolver: zodResolver(forgotSchema),
+  });
+
+  const onSubmit = async (data: ForgotSchemaType) => {
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
+        redirectTo: `${window.location.origin}/auth/update-password`,
+      });
+
+      if (error) {
+        toast.error(error.message || "Erreur lors de la demande de réinitialisation.");
+      } else {
+        toast.success("E-mail de réinitialisation envoyé avec succès !");
+      }
+    } catch {
+      toast.error("Une erreur inattendue est survenue.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen w-screen bg-slate-950 items-center justify-center p-6 relative overflow-hidden select-none">
+      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-sky-500/10 rounded-full glow-blur-circle pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-indigo-500/10 rounded-full glow-blur-circle pointer-events-none" />
+
+      <Card className="w-full max-w-md border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-2xl relative z-10 p-3 rounded-[32px]">
+        <CardHeader className="space-y-3 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 shadow-lg border border-white/20">
+            <KeyRound className="h-6 w-6 text-white" />
+          </div>
+          <CardTitle className="text-3xl font-extrabold tracking-tight text-white">
+            Récupération
+          </CardTitle>
+          <CardDescription className="text-slate-400 text-sm font-medium">
+            Entrez votre e-mail pour recevoir un lien de réinitialisation.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-slate-350 text-xs font-bold uppercase tracking-wider">Adresse Email</Label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-500" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="admin@istahub.ma"
+                  className="pl-11 border-white/10 bg-slate-950/50 text-white focus:ring-sky-400"
+                  disabled={loading}
+                  {...register("email")}
+                />
+              </div>
+              {errors.email && (
+                <p className="text-xs text-red-400 font-medium pl-1">{errors.email.message}</p>
+              )}
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full text-white mt-4 font-bold select-none cursor-pointer"
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Envoi en cours...
+                </>
+              ) : (
+                "Réinitialiser le mot de passe"
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center border-t border-white/5 pt-4 text-xs font-semibold text-slate-400">
+            Retour à la{" "}
+            <Link href="/login" className="text-sky-400 hover:underline">
+              Connexion
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
