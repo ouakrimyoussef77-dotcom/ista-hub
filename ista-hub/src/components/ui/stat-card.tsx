@@ -13,11 +13,11 @@ interface StatCardProps {
 }
 
 const colorMap = {
-  primary: "bg-primary/10 text-primary border-primary/20",
-  success: "bg-success/10 text-success border-success/20",
-  warning: "bg-warning/10 text-warning border-warning/20",
-  danger: "bg-danger/10 text-danger border-danger/20",
-  info: "bg-info/10 text-info border-info/20",
+  primary: "from-primary/20 to-primary/5 text-primary border-primary/20",
+  success: "from-success/20 to-success/5 text-success border-success/20",
+  warning: "from-warning/20 to-warning/5 text-warning border-warning/20",
+  danger: "from-danger/20 to-danger/5 text-danger border-danger/20",
+  info: "from-info/20 to-info/5 text-info border-info/20",
 };
 
 export function StatCard({
@@ -33,7 +33,7 @@ export function StatCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "surface-card p-5 flex flex-col justify-between",
+        "surface-card p-5 flex flex-col justify-between group hover:-translate-y-0.5 transition-all duration-200",
         className
       )}
     >
@@ -41,7 +41,7 @@ export function StatCard({
         <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
           {label}
         </span>
-        <div className={cn("w-9 h-9 rounded-xl border flex items-center justify-center", colorMap[color])}>
+        <div className={cn("w-9 h-9 rounded-xl border bg-gradient-to-br flex items-center justify-center", colorMap[color])}>
           {icon}
         </div>
       </div>

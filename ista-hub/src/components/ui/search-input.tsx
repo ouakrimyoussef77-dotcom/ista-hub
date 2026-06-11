@@ -24,7 +24,7 @@ export function SearchInput({
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-4 h-4 pointer-events-none" />
       <Input
         placeholder={placeholder}
-        className="pl-9 pr-8 h-9 text-sm"
+        className="pl-9 pr-8 h-9 text-sm bg-surface/50 backdrop-blur-sm focus:bg-surface transition-colors"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

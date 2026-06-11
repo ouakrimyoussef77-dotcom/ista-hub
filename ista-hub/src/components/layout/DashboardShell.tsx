@@ -10,8 +10,15 @@ export default function DashboardShell({ children }: { children: React.ReactNode
       <Sidebar />
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <Navbar />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-[1400px] mx-auto space-y-6 animate-fade-in-up">
+        <main className="relative flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          <div
+            className="absolute inset-0 pointer-events-none opacity-[0.015] dark:opacity-[0.03]"
+            style={{
+              backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+          />
+          <div className="relative max-w-[1400px] mx-auto space-y-6 animate-fade-in-up">
             {children}
           </div>
         </main>

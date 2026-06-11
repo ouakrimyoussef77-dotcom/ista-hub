@@ -83,7 +83,7 @@ export default function Sidebar() {
           href="/dashboard"
           className="flex items-center gap-3 font-bold text-lg tracking-tight select-none"
         >
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary shadow-lg shadow-primary/20">
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/20">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           {!isCollapsed && (
@@ -137,26 +137,34 @@ export default function Sidebar() {
                       <Link
                         href={item.href}
                         className={cn(
-                          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-150 group relative cursor-pointer",
+                          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-150 group relative cursor-pointer overflow-hidden",
                           isActive
-                            ? "bg-sidebar-active text-primary font-semibold"
+                            ? "bg-primary/10 text-primary font-semibold"
                             : "text-sidebar-text hover:bg-sidebar-hover hover:text-white"
                         )}
                       >
                         {isActive && (
-                          <motion.div
-                            layoutId="sidebar-active"
-                            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-primary rounded-r-full"
-                          />
+                          <>
+                            <motion.div
+                              layoutId="sidebar-active"
+                              className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-primary rounded-r-full"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-r from-primary/[0.03] to-transparent pointer-events-none" />
+                          </>
                         )}
-                        <Icon
-                          size={18}
+                        <div
                           className={cn(
-                            "shrink-0 transition-colors",
-                            isActive ? "text-primary" : "text-sidebar-muted group-hover:text-sidebar-text"
+                            "shrink-0 flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200",
+                            isActive
+                              ? "bg-primary/15 text-primary"
+                              : "text-sidebar-muted group-hover:bg-sidebar-hover group-hover:text-sidebar-text"
                           )}
-                        />
-                        {!isCollapsed && <span>{item.name}</span>}
+                        >
+                          <Icon size={17} />
+                        </div>
+                        {!isCollapsed && (
+                          <span className={cn(isActive && "tracking-wide")}>{item.name}</span>
+                        )}
 
                         {isCollapsed && (
                           <div className="absolute left-full ml-3 px-2.5 py-1.5 bg-sidebar-hover text-sidebar-text text-xs font-medium rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap shadow-xl border border-sidebar-border z-50">
@@ -173,14 +181,14 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-sidebar-border shrink-0">
+      <div className="p-3 border-t border-sidebar-border shrink-0 space-y-1">
         <div
           className={cn(
             "flex items-center gap-3 px-3 py-2.5 rounded-lg",
             !isCollapsed && "bg-white/[0.03]"
           )}
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm shrink-0">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/70 text-white font-bold text-sm shrink-0 shadow-sm">
             {profile?.full_name ? profile.full_name.charAt(0).toUpperCase() : "U"}
           </div>
           {!isCollapsed && (
@@ -197,7 +205,7 @@ export default function Sidebar() {
         <button
           onClick={signOut}
           className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium text-sidebar-muted hover:bg-danger/10 hover:text-danger transition-colors w-full cursor-pointer mt-1",
+            "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium text-sidebar-muted hover:bg-danger/10 hover:text-danger transition-colors w-full cursor-pointer",
             isCollapsed ? "justify-center" : "justify-start"
           )}
         >

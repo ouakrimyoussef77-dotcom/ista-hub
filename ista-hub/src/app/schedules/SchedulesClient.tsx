@@ -506,13 +506,13 @@ export default function SchedulesClient({ trainers }: SchedulesClientProps) {
                                         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity no-print">
                                           <button
                                             onClick={() => handleEditClick(item)}
-                                            className="text-text-muted hover:text-sky-600 transition-colors p-0.5 cursor-pointer"
+                                            className="text-text-muted hover:text-primary transition-colors p-0.5 cursor-pointer"
                                           >
                                             <Edit2 size={10} />
                                           </button>
                                           <button
                                             onClick={() => handleDeleteClick(item.id)}
-                                            className="text-text-muted hover:text-red-600 transition-colors p-0.5 cursor-pointer"
+                                            className="text-text-muted hover:text-danger transition-colors p-0.5 cursor-pointer"
                                           >
                                             <Trash2 size={10} />
                                           </button>
@@ -621,10 +621,10 @@ export default function SchedulesClient({ trainers }: SchedulesClientProps) {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 w-8 p-0 cursor-pointer border-border"
+                                className="h-8 w-8 p-0 cursor-pointer border-border hover:border-primary/30"
                                 onClick={() => handleEditClick(item)}
                               >
-                                <span className="text-sky-500 text-xs">✏️</span>
+                                <Edit2 className="w-3.5 h-3.5 text-primary" />
                               </Button>
                               <Button
                                 variant="outline"
@@ -683,7 +683,7 @@ export default function SchedulesClient({ trainers }: SchedulesClientProps) {
                               className="h-8 w-8 p-0 cursor-pointer border-border"
                               onClick={() => handleEditClick(item)}
                             >
-                              <span className="text-sky-500 text-xs">✏️</span>
+                              <Edit2 className="w-3.5 h-3.5 text-primary" />
                             </Button>
                             <Button
                               variant="outline"

@@ -18,6 +18,7 @@ import {
   TrendingDown,
   Percent,
   Calculator,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -479,7 +480,7 @@ export default function GradesClient({ students }: GradesClientProps) {
                   value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
                 />
-                <span className="absolute left-2.5 top-2.5 text-text-muted text-xs">🔍</span>
+                <Search className="absolute left-2.5 top-2.5 text-text-muted w-3.5 h-3.5" />
               </div>
 
               <div className="grid grid-cols-2 gap-2">

@@ -23,7 +23,7 @@ export function EmptyState({
         className
       )}
     >
-      <div className="w-12 h-12 rounded-full bg-surface-elevated flex items-center justify-center mb-4 text-text-muted">
+      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center mb-4 text-primary/60">
         {icon || <Inbox size={24} />}
       </div>
       <h3 className="text-base font-semibold text-foreground">{title}</h3>

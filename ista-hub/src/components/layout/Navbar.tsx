@@ -30,13 +30,13 @@ export default function Navbar() {
         : "Stagiaire";
 
   return (
-    <header className="flex items-center justify-between h-14 px-4 sm:px-6 bg-surface border-b border-border z-20 sticky top-0">
+    <header className="glass sticky top-0 z-20 flex items-center justify-between h-14 px-4 sm:px-6 border-b border-border">
       <div className="hidden md:flex items-center gap-2 max-w-md w-full relative">
         <Search className="absolute left-3 text-text-muted w-4 h-4 pointer-events-none" />
         <input
           type="text"
           placeholder="Rechercher..."
-          className="w-full pl-9 pr-4 py-1.5 border border-input rounded-lg text-sm bg-surface focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all text-foreground placeholder:text-text-muted"
+          className="w-full pl-9 pr-4 py-1.5 border border-input rounded-[var(--radius-button)] text-sm bg-surface/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-foreground placeholder:text-text-muted"
         />
       </div>
 
@@ -63,7 +63,7 @@ export default function Navbar() {
             onClick={() => setDropdownOpen(!dropdownOpen)}
             className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-surface-elevated cursor-pointer transition-colors"
           >
-            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/20 text-primary font-bold text-xs shrink-0 select-none">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-br from-primary to-primary/70 text-white font-bold text-xs shrink-0 select-none shadow-sm">
               {profile?.full_name ? profile.full_name.charAt(0).toUpperCase() : "U"}
             </div>
             <span className="hidden sm:inline text-sm font-medium text-foreground">
@@ -79,7 +79,7 @@ export default function Navbar() {
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-surface border border-border rounded-xl shadow-lg py-1.5 animate-fade-in z-50">
+            <div className="absolute right-0 mt-2 w-56 glass-card py-1.5 animate-fade-in z-50 shadow-lg">
               <div className="px-4 py-2.5 border-b border-border">
                 <p className="text-[10px] font-semibold text-text-muted uppercase tracking-wider">
                   Connecté en tant que
@@ -93,7 +93,7 @@ export default function Navbar() {
               </div>
               <Link
                 href="/profiles"
-                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-surface-elevated w-full text-left transition-colors font-medium"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-primary/5 w-full text-left transition-colors font-medium"
               >
                 Mon Profil
               </Link>

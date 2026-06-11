@@ -5,7 +5,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { createClient } from "@/lib/supabase/client";
 import { clubsService, Club } from "@/services/clubsService";
 import { clubMembersService } from "@/services/clubMembersService";
-import { Search, Trash2, Plus, Users, UserMinus, Loader2 } from "lucide-react";
+import { Search, Trash2, Plus, Users, UserMinus, Loader2, Edit2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -225,10 +225,10 @@ export default function ClubsClient({ initialClubs, initialMemberships }: ClubsC
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 w-8 p-0 cursor-pointer border-border"
+                          className="h-8 w-8 p-0 cursor-pointer border-border hover:border-primary/30"
                           onClick={() => handleEditClick(c)}
                         >
-                          <span className="text-sky-500 text-xs">✏️</span>
+                          <Edit2 className="w-3.5 h-3.5 text-primary" />
                         </Button>
                         <Button
                           variant="outline"
