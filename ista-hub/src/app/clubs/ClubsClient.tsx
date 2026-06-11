@@ -214,7 +214,6 @@ export default function ClubsClient({ initialClubs, initialMemberships }: ClubsC
                     <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-400 to-indigo-500 text-white flex items-center justify-center font-black shadow-md border border-white/20 select-none">
                       {c.logo_url ? (
                         <>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={c.logo_url} alt={c.name} className="w-full h-full object-cover rounded-2xl" />
                         </>
                       ) : (

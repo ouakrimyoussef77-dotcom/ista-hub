@@ -110,7 +110,6 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
     Promise.resolve().then(() => {
       loadEvents();
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

@@ -114,7 +114,6 @@ export default function UsersClient({ initialData }: UsersClientProps) {
 
   useEffect(() => {
     loadData(page, search, roleFilter, centerFilter, specializationFilter);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, roleFilter, centerFilter, specializationFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

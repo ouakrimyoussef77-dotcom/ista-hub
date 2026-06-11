@@ -8,7 +8,12 @@ import { useState, useRef, useEffect } from "react";
 export function ThemeSwitcher() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -31,7 +36,7 @@ export function ThemeSwitcher() {
         className="p-2 text-text-secondary hover:text-foreground hover:bg-surface-elevated rounded-lg transition-colors cursor-pointer"
         aria-label="Changer le thème"
       >
-        {resolvedTheme === "dark" ? (
+        {mounted && resolvedTheme === "dark" ? (
           <Moon size={18} />
         ) : (
           <Sun size={18} />

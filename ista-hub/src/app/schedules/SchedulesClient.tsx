@@ -34,9 +34,10 @@ import {
 } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { PageHeader } from "@/components/ui/page-header";
+import type { Profile } from "@/services/profilesService";
 
 interface SchedulesClientProps {
-  trainers: any[];
+  trainers: Profile[];
 }
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
@@ -61,11 +62,6 @@ export default function SchedulesClient({ trainers }: SchedulesClientProps) {
   const { profile } = useAuth();
   const isAdmin = profile?.role === "admin";
   const isTrainer = profile?.role === "trainer" || profile?.role === "admin";
-
-  console.log('Loaded trainers:', trainers);
-  if (!trainers || trainers.length === 0) {
-    console.log('No trainers returned from Supabase');
-  }
 
   const [schedules, setSchedules] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

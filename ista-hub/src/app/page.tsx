@@ -158,7 +158,7 @@ const trainers = [
   },
 ];
 
-const opportunities = [
+const opportunities: Array<{ type: string; title: string; company: string; location: string; color: "primary" | "info" | "success" | "warning" }> = [
   { type: "Stage", title: "Développeur Full-Stack", company: "Microsoft Maroc", location: "Casablanca", color: "primary" },
   { type: "Emploi", title: "Ingénieur Cloud", company: "OCP Group", location: "Jorf Lasfar", color: "info" },
   { type: "Bourse", title: "Master en IA", company: "Université Mohamed VI", location: "Rabat", color: "success" },

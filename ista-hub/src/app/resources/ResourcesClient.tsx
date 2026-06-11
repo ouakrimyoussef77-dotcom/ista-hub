@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { createClient } from "@/lib/supabase/client";
 import { resourcesService, ResourceWithProfile } from "@/services/resourcesService";
@@ -48,26 +48,31 @@ export default function ResourcesClient({ initialResources }: ResourcesClientPro
     fileUrl: "",
   });
 
-  const loadResources = async () => {
+  const searchRef = useRef(search);
+  const categoryFilterRef = useRef(categoryFilter);
+
+  const loadResources = () => {
+    const s = searchRef.current;
+    const cf = categoryFilterRef.current;
     setLoading(true);
-    try {
-      const data = await resourcesService.list(supabase, {
-        search: search || undefined,
-        category: categoryFilter || undefined,
-      });
-      setResources(data);
-    } catch (err: unknown) {
+    resourcesService.list(supabase, {
+      search: s || undefined,
+      category: cf || undefined,
+    }).then(setResources).catch((err: unknown) => {
       toast.error("Erreur de chargement: " + (err as Error).message);
-    } finally {
-      setLoading(false);
-    }
+    }).finally(() => setLoading(false));
   };
 
+  const loadResourcesRef = useRef(loadResources);
+
   useEffect(() => {
-    Promise.resolve().then(() => {
-      loadResources();
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    searchRef.current = search;
+    categoryFilterRef.current = categoryFilter;
+    loadResourcesRef.current = loadResources;
+  });
+
+  useEffect(() => {
+    loadResourcesRef.current();
   }, [categoryFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

@@ -54,7 +54,6 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
         setMembers([]);
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClubId]);
 
   const handleRemoveMember = async (userId: string) => {
