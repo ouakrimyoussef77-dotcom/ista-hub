@@ -1,23 +1,26 @@
 "use client";
 
-import { Toaster as Sonner } from "sonner";
-import * as React from "react";
+import { Toaster as SonnerToaster } from "sonner";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
-type ToasterProps = React.ComponentProps<typeof Sonner>;
+type ToasterProps = React.ComponentProps<typeof SonnerToaster>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { resolvedTheme } = useTheme();
+
   return (
-    <Sonner
+    <SonnerToaster
+      theme={resolvedTheme}
       className="toaster group"
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-white group-[.toaster]:text-zinc-950 group-[.toaster]:border-zinc-200 group-[.toaster]:shadow-lg dark:group-[.toaster]:bg-zinc-950 dark:group-[.toaster]:text-zinc-50 dark:group-[.toaster]:border-zinc-800",
-          description: "group-[.toast]:text-zinc-500 dark:group-[.toast]:text-zinc-400",
+            "group toast group-[.toaster]:bg-surface group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+          description: "group-[.toast]:text-text-secondary",
           actionButton:
-            "group-[.toast]:bg-indigo-650 group-[.toast]:text-zinc-50",
+            "group-[.toast]:bg-primary group-[.toast]:text-white",
           cancelButton:
-            "group-[.toast]:bg-zinc-100 group-[.toast]:text-zinc-500 dark:group-[.toast]:bg-zinc-800 dark:group-[.toast]:text-zinc-400",
+            "group-[.toast]:bg-surface-elevated group-[.toast]:text-text-muted",
         },
       }}
       {...props}

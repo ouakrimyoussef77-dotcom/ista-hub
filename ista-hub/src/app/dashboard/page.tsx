@@ -6,46 +6,46 @@ import { redirect } from "next/navigation";
 export default async function DashboardPage() {
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
     redirect("/login");
   }
 
-  // Load user profile information
-  const { data: profile } = await supabase
+  const { data: profile } = (await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
-    .maybeSingle();
+    .maybeSingle()) as { data: any };
 
-  // Load count statistics with graceful fallbacks
-  const [
-    profilesRes,
-    clubsRes,
-    eventsRes,
-    registrationsRes,
-    opportunitiesRes,
-    resourcesRes
-  ] = await Promise.all([
-    supabase.from("profiles").select("*", { count: "exact", head: true }),
-    supabase.from("clubs").select("*", { count: "exact", head: true }),
-    supabase.from("events").select("*", { count: "exact", head: true }),
-    supabase.from("registrations").select("*", { count: "exact", head: true }),
-    supabase.from("opportunities").select("*", { count: "exact", head: true }),
-    supabase.from("resources").select("*", { count: "exact", head: true }),
-  ]);
+  const tables = ["profiles", "clubs", "events", "registrations", "opportunities", "resources"] as const;
+  const countsQueries = tables.map((t) =>
+    supabase.from(t).select("*", { count: "exact", head: true })
+  );
+  const countsResults = await Promise.all(countsQueries);
 
   const initialCounts = {
-    profiles: profilesRes.count || 0,
-    clubs: clubsRes.count || 0,
-    events: eventsRes.count || 0,
-    registrations: registrationsRes.count || 0,
-    opportunities: opportunitiesRes.count || 0,
-    resources: resourcesRes.count || 0,
+    profiles: countsResults[0].count || 0,
+    clubs: countsResults[1].count || 0,
+    events: countsResults[2].count || 0,
+    registrations: countsResults[3].count || 0,
+    opportunities: countsResults[4].count || 0,
+    resources: countsResults[5].count || 0,
   };
+
+  let adminStats = null;
+
+  if (profile?.role === "admin") {
+    const [studentsRes, trainersRes] = await Promise.all([
+      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "student"),
+      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "trainer"),
+    ]);
+
+    adminStats = {
+      totalStudents: studentsRes.count || 0,
+      totalTrainers: trainersRes.count || 0,
+    };
+  }
 
   return (
     <DashboardShell>
@@ -53,6 +53,7 @@ export default async function DashboardPage() {
         initialCounts={initialCounts}
         profile={profile}
         user={user}
+        adminStats={adminStats}
       />
     </DashboardShell>
   );

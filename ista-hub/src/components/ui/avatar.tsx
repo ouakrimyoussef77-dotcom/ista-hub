@@ -19,11 +19,9 @@ Avatar.displayName = "Avatar";
 const AvatarImage = React.forwardRef<
   HTMLImageElement,
   React.ImgHTMLAttributes<HTMLImageElement>
->(({ className, alt, ...props }, ref) => (
-  /* eslint-disable-next-line @next/next/no-img-element */
+>(({ className, ...props }, ref) => (
   <img
     ref={ref}
-    alt={alt || ""}
     className={cn("aspect-square h-full w-full object-cover", className)}
     {...props}
   />
@@ -37,7 +35,7 @@ const AvatarFallback = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "flex h-full w-full items-center justify-center rounded-full bg-indigo-150 text-indigo-700 font-medium dark:bg-zinc-800 dark:text-zinc-350",
+      "flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-sm",
       className
     )}
     {...props}

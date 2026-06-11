@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
+import { PageHeader } from "@/components/ui/page-header";
 
 interface ClubMembersClientProps {
   initialClubs: Club[];
@@ -72,23 +74,18 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Membres des Clubs
-        </h1>
-        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-medium">
-          Sélectionnez un club pour afficher et gérer sa liste de membres.
-        </p>
-      </div>
+      <PageHeader
+        title="Membres des Clubs"
+        description="Sélectionnez un club pour afficher et gérer sa liste de membres."
+      />
 
       {/* Club Selector */}
-      <div className="bg-white/85 dark:bg-slate-900/80 border border-slate-200/50 dark:border-slate-850 p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm backdrop-blur-md">
+      <div className="bg-surface/85 border border-border p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm backdrop-blur-md">
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <Compass className="text-sky-500 shrink-0" size={20} />
-          <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Club Actif :</span>
+          <span className="text-xs font-extrabold text-foreground uppercase tracking-wider">Club Actif :</span>
           <select
-            className="h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer w-full sm:w-64"
+            className="h-9 rounded-lg border border-border bg-surface text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer w-full sm:w-64"
             value={selectedClubId}
             onChange={(e) => setSelectedClubId(e.target.value ? Number(e.target.value) : "")}
           >
@@ -101,31 +98,36 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
             )}
           </select>
         </div>
-        <div className="text-xs font-bold text-slate-450 uppercase tracking-widest select-none">
+        <div className="text-xs font-bold text-text-secondary uppercase tracking-widest select-none">
           Total: {members.length} {members.length > 1 ? "Membres" : "Membre"}
         </div>
       </div>
 
       {/* Grid List */}
-      <div className="bg-white/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-slate-850 rounded-[24px] overflow-hidden shadow-sm backdrop-blur-md">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="bg-surface/90 border border-border rounded-[24px] overflow-hidden shadow-sm backdrop-blur-md"
+      >
         <div className="overflow-x-auto w-full">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <div className="flex flex-col items-center justify-center py-16 text-text-muted">
               <Loader2 className="w-8 h-8 animate-spin text-sky-500 mb-2" />
               <p className="text-xs font-semibold">Chargement des membres...</p>
             </div>
           ) : selectedClubId === "" ? (
-            <div className="text-center py-16 text-slate-500 text-sm font-semibold select-none">
+            <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
               Veuillez sélectionner un club pour charger les membres.
             </div>
           ) : members.length === 0 ? (
-            <div className="text-center py-16 text-slate-500 text-sm font-semibold select-none">
+            <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
               Aucun membre inscrit dans ce club pour le moment.
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-150 dark:border-slate-800 text-[10px] text-slate-400 uppercase tracking-widest font-extrabold bg-slate-50/50 dark:bg-slate-950/20 select-none">
+                <tr className="border-b border-border text-[10px] text-text-muted uppercase tracking-widest font-extrabold bg-surface select-none">
                   <th className="py-4 px-6">Nom Complet</th>
                   <th className="py-4 px-6">Centre & Ville</th>
                   <th className="py-4 px-6">Filière / Rôle</th>
@@ -133,46 +135,46 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
                   {isAdmin && <th className="py-4 px-6 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-850/60 text-xs">
+              <tbody className="divide-y divide-border text-xs">
                 {members.map((m) => {
                   const p = m.profiles; // profiles join
                   if (!p) return null;
                   return (
-                    <tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850/20 transition-colors">
+                    <tr key={m.id} className="hover:bg-surface/50 transition-colors">
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-sky-500/10 text-sky-500 border border-sky-400/20 flex items-center justify-center font-extrabold select-none">
                             {p.full_name ? p.full_name.charAt(0).toUpperCase() : "U"}
                           </div>
                           <div>
-                            <p className="font-extrabold text-slate-900 dark:text-white">{p.full_name || "Sans Nom"}</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5">{p.email}</p>
+                            <p className="font-extrabold text-foreground">{p.full_name || "Sans Nom"}</p>
+                            <p className="text-[10px] text-text-muted mt-0.5">{p.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <div className="space-y-0.5 text-slate-650 dark:text-slate-350">
+                        <div className="space-y-0.5 text-text-secondary">
                           <p className="flex items-center gap-1 font-semibold">
-                            <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <Building className="w-3.5 h-3.5 text-text-muted shrink-0" />
                             {p.center || "Non spécifié"}
                           </p>
                           {p.city && (
-                            <p className="text-[10px] text-slate-400">{p.city}</p>
+                            <p className="text-[10px] text-text-muted">{p.city}</p>
                           )}
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <div className="space-y-0.5 text-slate-650 dark:text-slate-350">
+                        <div className="space-y-0.5 text-text-secondary">
                           <p className="flex items-center gap-1 font-semibold">
-                            <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <GraduationCap className="w-3.5 h-3.5 text-text-muted shrink-0" />
                             {p.specialization || "Non spécifié"}
                           </p>
-                          <p className="text-[10px] text-slate-400 capitalize">{p.role}</p>
+                          <p className="text-[10px] text-text-muted capitalize">{p.role}</p>
                         </div>
                       </td>
-                      <td className="py-4 px-6 text-slate-450 font-semibold">
+                      <td className="py-4 px-6 text-text-secondary font-semibold">
                         <span className="flex items-center gap-1">
-                          <Calendar size={13} className="text-slate-400" />
+                          <Calendar size={13} className="text-text-muted" />
                           {new Date(m.joined_at).toLocaleDateString("fr-FR")}
                         </span>
                       </td>
@@ -181,7 +183,7 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 cursor-pointer border-slate-200 hover:border-red-200"
+                            className="h-8 w-8 p-0 cursor-pointer border-border hover:border-red-200"
                             onClick={() => handleRemoveMember(p.id)}
                           >
                             <Trash2 className="w-3.5 h-3.5 text-red-500" />
@@ -195,7 +197,7 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
             </table>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

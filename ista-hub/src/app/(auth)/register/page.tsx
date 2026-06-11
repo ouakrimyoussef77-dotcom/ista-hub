@@ -1,25 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
-import { UserPlus, Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
-import { profilesService } from "@/services/profilesService";
+import Image from "next/image";
+import { CAMPUS_IMAGES } from "@/lib/campus-images";
+import SearchableDropdown from "@/components/ui/searchable-dropdown";
 
 const registerSchema = z.object({
   fullName: z.string().min(3, { message: "Le nom complet doit contenir au moins 3 caractères." }),
   email: z.string().email({ message: "Veuillez saisir une adresse email valide." }),
   password: z.string().min(6, { message: "Le mot de passe doit contenir au moins 6 caractères." }),
-  role: z.enum(["student", "trainer", "admin"], { message: "Veuillez sélectionner un rôle." }),
   center: z.string().min(2, { message: "Veuillez spécifier votre centre." }),
   specialization: z.string().min(2, { message: "Veuillez spécifier votre filière." }),
 });
@@ -29,60 +28,42 @@ type RegisterSchemaType = z.infer<typeof registerSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const supabase = createClient();
 
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<RegisterSchemaType>({
     resolver: zodResolver(registerSchema),
-    defaultValues: {
-      role: "student",
-    }
   });
+
+  const centerValue = watch("center");
+  const specializationValue = watch("specialization");
+
+  useEffect(() => {
+    register("center");
+    register("specialization");
+  }, [register]);
 
   const onSubmit = async (data: RegisterSchemaType) => {
     setLoading(true);
     try {
-      // 1. Sign up the user in Supabase Auth
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-          data: {
-            full_name: data.fullName,
-            role: data.role,
-          }
-        }
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
 
-      if (authError) {
-        toast.error(authError.message || "Une erreur est survenue lors de l'inscription.");
+      const resData = await response.json();
+      if (!response.ok) {
+        toast.error(resData.error || "Une erreur est survenue lors de l'inscription.");
         return;
       }
 
-      if (authData.user) {
-        // 2. Insert the profile row manually using service helper
-        try {
-          await profilesService.create(supabase, {
-            id: authData.user.id,
-            email: data.email,
-            full_name: data.fullName,
-            role: data.role,
-            center: data.center,
-            specialization: data.specialization,
-            bio: "",
-            avatar_url: null,
-            department: null
-          });
-          toast.success("Compte créé avec succès ! Un e-mail de confirmation vous a été envoyé.");
-          router.push("/login");
-        } catch (profileError: unknown) {
-          toast.error("Erreur de création de profil: " + (profileError as Error).message);
-        }
-      }
+      toast.success("Compte créé avec succès ! Un e-mail de confirmation vous a été envoyé.");
+      router.push("/login");
     } catch {
       toast.error("Une erreur inattendue est survenue.");
     } finally {
@@ -91,178 +72,205 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen bg-slate-950 overflow-hidden select-none">
-      
-      {/* Left side Illustration */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-12 flex-col justify-between relative overflow-hidden border-r border-slate-900">
-        <div className="absolute top-[-100px] left-[-100px] w-[500px] h-[500px] bg-sky-500/10 rounded-full glow-blur-circle pointer-events-none" />
-        <div className="absolute bottom-[-150px] right-[-100px] w-[600px] h-[600px] bg-indigo-500/10 rounded-full glow-blur-circle pointer-events-none" />
+    <div className="flex min-h-screen w-full bg-background animate-fade-in-up">
+      {/* LEFT SIDE (60% Desktop, 50% Tablet, Hidden on Mobile) */}
+      <div className="relative hidden md:flex md:w-1/2 lg:w-[60%] h-screen sticky top-0 overflow-hidden flex-col justify-between p-12 text-white">
+        <Image
+          src={CAMPUS_IMAGES.campusLife}
+          alt="Campus Life"
+          fill
+          priority
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 60vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-black/55" />
 
-        <Link href="/" className="flex items-center gap-3 z-10">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-500 text-white font-extrabold shadow-lg shadow-sky-500/20 border border-white/20">
-            IH
+        {/* Content Centered Vertically */}
+        <div className="relative z-10 flex flex-col justify-between h-full max-w-xl">
+          {/* Top Logo */}
+          <div className="flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
+              <GraduationCap className="h-5 w-5 text-white" />
+            </div>
+            <span className="text-xl font-bold tracking-wider text-white drop-shadow-sm">ISTA Hub</span>
           </div>
-          <span className="text-white font-black text-xl tracking-wide">ISTA Hub</span>
-        </Link>
 
-        <div className="flex-1 flex flex-col justify-center items-center relative py-12 z-10">
-          <svg viewBox="0 0 200 200" className="w-64 h-64 drop-shadow-2xl opacity-85">
-            <defs>
-              <linearGradient id="illustrationGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#38BDF8" />
-                <stop offset="100%" stopColor="#6366F1" />
-              </linearGradient>
-            </defs>
-            <circle cx="100" cy="100" r="80" fill="none" stroke="url(#illustrationGrad2)" strokeWidth="1.5" strokeDasharray="3,8" className="animate-spin-slow" />
-            <polygon points="100,50 143,75 143,125 100,150 57,125 57,75" fill="none" stroke="url(#illustrationGrad2)" strokeWidth="2" />
-            <path d="M100 65 L130 82 L100 99 L70 82 Z" fill="url(#illustrationGrad2)" opacity="0.6" />
-          </svg>
-        </div>
+          <div className="my-auto py-12">
+            <div className="space-y-3">
+              <span className="text-xs font-bold uppercase tracking-[0.3em] text-blue-400 drop-shadow-sm">
+                ISTA Hub
+              </span>
+              <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl text-white drop-shadow-md leading-tight">
+                Join ISTA Hub
+              </h1>
+              <p className="text-xl font-semibold text-slate-200 drop-shadow-sm">
+                Create your academic account
+              </p>
+            </div>
 
-        <div className="z-10 space-y-2">
-          <h2 className="text-2xl font-extrabold text-white">Rejoignez la communauté ISTA</h2>
-          <p className="text-sm text-slate-400 leading-relaxed font-medium">
-            Accédez à toutes les opportunités de stage, événements de codage, clubs, et documents partagés.
-          </p>
+            <p className="mt-6 text-base text-slate-300 leading-relaxed drop-shadow-sm max-w-md">
+              "Join the digital academic community of ISTA Kasba Tadla."
+            </p>
+          </div>
+
+          <div className="text-xs text-slate-400">
+            © {new Date().getFullYear()} ISTA Kasba Tadla. Tous droits réservés.
+          </div>
         </div>
       </div>
 
-      {/* Right side form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative overflow-hidden bg-slate-950">
-        <div className="absolute top-1/3 right-1/4 w-[350px] h-[350px] bg-sky-500/10 rounded-full glow-blur-circle pointer-events-none" />
-        
-        <Card className="w-full max-w-lg border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-2xl relative z-10 p-2 rounded-[32px]">
-          <CardHeader className="space-y-2 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 shadow-lg border border-white/20">
-              <UserPlus className="h-5 w-5 text-white" />
+      {/* RIGHT SIDE (40% Desktop, 50% Tablet, 100% Mobile) */}
+      <div className="w-full md:w-1/2 lg:w-[40%] min-h-screen flex items-center justify-center p-6 sm:p-12">
+        <div className="w-full max-w-lg bg-surface rounded-[24px] shadow-2xl border border-border p-10 flex flex-col justify-center animate-fade-in">
+          
+          {/* Back Button */}
+          <div className="flex justify-start">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-md p-1 -ml-1 mb-6"
+              aria-label="Retour à l'accueil"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Retour à l'accueil</span>
+            </Link>
+          </div>
+
+          {/* Mobile Logo */}
+          <div className="flex items-center gap-2 mb-6 md:hidden">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+              <GraduationCap className="h-5 w-5 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-extrabold tracking-tight text-white">
-              Créer un Compte
-            </CardTitle>
-            <CardDescription className="text-slate-450 text-xs font-medium">
-              Inscrivez-vous pour rejoindre le Hub Extraculturel de l&apos;ISTA.
-            </CardDescription>
-          </CardHeader>
+            <span className="text-lg font-bold tracking-wider text-foreground">ISTA Hub</span>
+          </div>
 
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-              {/* Name & Email in Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="fullName" className="text-slate-350 text-[10px] font-bold uppercase tracking-wider">Nom Complet</Label>
-                  <Input
-                    id="fullName"
-                    placeholder="Jean Dupont"
-                    className="border-white/10 bg-slate-950/50 text-white focus:ring-sky-400 text-xs"
-                    disabled={loading}
-                    {...register("fullName")}
-                  />
-                  {errors.fullName && (
-                    <p className="text-[10px] text-red-400 font-medium">{errors.fullName.message}</p>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="email" className="text-slate-350 text-[10px] font-bold uppercase tracking-wider">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="student@istahub.ma"
-                    className="border-white/10 bg-slate-950/50 text-white focus:ring-sky-400 text-xs"
-                    disabled={loading}
-                    {...register("email")}
-                  />
-                  {errors.email && (
-                    <p className="text-[10px] text-red-400 font-medium">{errors.email.message}</p>
-                  )}
-                </div>
-              </div>
+          <div className="mb-8 text-center md:text-left">
+            <h2 className="text-3xl font-extrabold tracking-tight text-foreground">
+              Créer un compte
+            </h2>
+            <p className="text-sm font-medium text-text-secondary mt-2">
+              Rejoignez la communauté ISTA Hub
+            </p>
+          </div>
 
-              {/* Password & Role */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="password" className="text-slate-350 text-[10px] font-bold uppercase tracking-wider">Mot de Passe</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    className="border-white/10 bg-slate-950/50 text-white focus:ring-sky-400 text-xs"
-                    disabled={loading}
-                    {...register("password")}
-                  />
-                  {errors.password && (
-                    <p className="text-[10px] text-red-400 font-medium">{errors.password.message}</p>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="role" className="text-slate-350 text-[10px] font-bold uppercase tracking-wider">Rôle</Label>
-                  <select
-                    id="role"
-                    className="w-full h-9 rounded-lg border border-white/10 bg-slate-950 text-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
-                    disabled={loading}
-                    {...register("role")}
-                  >
-                    <option value="student">Stagiaire</option>
-                    <option value="trainer">Formateur</option>
-                    <option value="admin">Administrateur</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Center & Specialization */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="center" className="text-slate-350 text-[10px] font-bold uppercase tracking-wider">Centre OFPPT</Label>
-                  <Input
-                    id="center"
-                    placeholder="ISTA Route de l'Aéroport"
-                    className="border-white/10 bg-slate-950/50 text-white focus:ring-sky-400 text-xs"
-                    disabled={loading}
-                    {...register("center")}
-                  />
-                  {errors.center && (
-                    <p className="text-[10px] text-red-400 font-medium">{errors.center.message}</p>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="specialization" className="text-slate-350 text-[10px] font-bold uppercase tracking-wider">Filière / Spécialité</Label>
-                  <Input
-                    id="specialization"
-                    placeholder="Développement Digital"
-                    className="border-white/10 bg-slate-950/50 text-white focus:ring-sky-400 text-xs"
-                    disabled={loading}
-                    {...register("specialization")}
-                  />
-                  {errors.specialization && (
-                    <p className="text-[10px] text-red-400 font-medium">{errors.specialization.message}</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Submit */}
-              <Button
-                type="submit"
-                className="w-full text-white mt-4 font-bold select-none cursor-pointer h-9 text-xs"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Création du compte...
-                  </>
-                ) : (
-                  "S'inscrire"
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Nom Complet
+                </Label>
+                <Input
+                  id="fullName"
+                  placeholder="Jean Dupont"
+                  className="h-10 border-border rounded-xl bg-surface text-sm text-foreground placeholder:text-text-muted focus:border-primary focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary/20"
+                  disabled={loading}
+                  aria-label="Nom Complet"
+                  aria-required="true"
+                  {...register("fullName")}
+                />
+                {errors.fullName && (
+                  <p className="text-xs font-medium text-danger">{errors.fullName.message}</p>
                 )}
-              </Button>
-            </form>
-
-            <div className="mt-4 text-center border-t border-white/5 pt-3 text-xs font-semibold text-slate-400">
-              Déjà un compte ?{" "}
-              <Link href="/login" className="text-sky-400 hover:underline">
-                Se connecter
-              </Link>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Email
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="student@istahub.ma"
+                  className="h-10 border-border rounded-xl bg-surface text-sm text-foreground placeholder:text-text-muted focus:border-primary focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary/20"
+                  disabled={loading}
+                  aria-label="Adresse Email"
+                  aria-required="true"
+                  {...register("email")}
+                />
+                {errors.email && (
+                  <p className="text-xs font-medium text-danger">{errors.email.message}</p>
+                )}
+              </div>
             </div>
-          </CardContent>
-        </Card>
+
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-foreground">
+                Mot de Passe
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                className="h-10 border-border rounded-xl bg-surface text-sm text-foreground placeholder:text-text-muted focus:border-primary focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary/20"
+                disabled={loading}
+                aria-label="Mot de passe"
+                aria-required="true"
+                {...register("password")}
+              />
+              {errors.password && (
+                <p className="text-xs font-medium text-danger">{errors.password.message}</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <SearchableDropdown
+                label="Centre OFPPT"
+                placeholder="ISTA Kasba Tadla"
+                options={[
+                  "ISTA Kasba Tadla",
+                  "ISTA Beni Mellal",
+                  "ISTA Khouribga",
+                  "ISTA Fquih Ben Salah",
+                  "ISTA Azilal",
+                  "ISTA Khenifra"
+                ]}
+                value={centerValue || ""}
+                onChange={(val) => setValue("center", val, { shouldValidate: true })}
+                error={errors.center?.message}
+                disabled={loading}
+              />
+
+              <SearchableDropdown
+                label="Filière / Spécialité"
+                placeholder="Développement Digital"
+                options={[
+                  "Développement Digital",
+                  "Infrastructure Digitale",
+                  "Gestion des Entreprises",
+                  "Administration Réseaux",
+                  "Électromécanique",
+                  "Électricité de Maintenance Industrielle",
+                  "Génie Civil"
+                ]}
+                value={specializationValue || ""}
+                onChange={(val) => setValue("specialization", val, { shouldValidate: true })}
+                error={errors.specialization?.message}
+                disabled={loading}
+              />
+            </div>
+
+            <Button
+              type="submit"
+              className="mt-4 h-12 w-full cursor-pointer font-bold text-white bg-primary hover:bg-primary-hover rounded-xl transition-all shadow-lg shadow-primary/20"
+              disabled={loading}
+              aria-label="S'inscrire"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Création du compte...
+                </>
+              ) : (
+                "S'inscrire"
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-8 border-t border-border pt-5 text-center text-sm font-medium text-text-secondary">
+            Déjà un compte ?{" "}
+            <Link href="/login" className="font-semibold text-primary hover:text-primary-hover hover:underline">
+              Se connecter
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

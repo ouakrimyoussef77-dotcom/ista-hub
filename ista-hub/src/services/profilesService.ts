@@ -10,7 +10,7 @@ export const profilesService = {
     supabase: SupabaseClient<Database>,
     params?: {
       search?: string;
-      role?: string;
+      role?: string | string[];
       page?: number;
       limit?: number;
     }
@@ -31,7 +31,11 @@ export const profilesService = {
     }
 
     if (params?.role) {
-      query = query.eq("role", params.role);
+      if (Array.isArray(params.role)) {
+        query = query.in("role", params.role);
+      } else {
+        query = query.eq("role", params.role);
+      }
     }
 
     const { data, error, count } = await query.range(offset, offset + limit - 1);
@@ -80,6 +84,14 @@ export const profilesService = {
 
     if (error) throw error;
     return data;
+  },
+
+  async upsert(supabase: SupabaseClient<Database>, profile: ProfileInsert) {
+    const existing = await this.getById(supabase, profile.id);
+    if (existing) {
+      return this.update(supabase, profile.id, profile);
+    }
+    return this.create(supabase, profile);
   },
 
   async update(supabase: SupabaseClient<Database>, id: string, profile: ProfileUpdate) {

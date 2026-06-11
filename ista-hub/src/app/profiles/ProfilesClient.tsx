@@ -27,6 +27,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { motion } from "framer-motion";
+import { PageHeader } from "@/components/ui/page-header";
 
 interface ProfilesClientProps {
   initialData: {
@@ -139,23 +141,16 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Gestion des Profils
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-medium">
-            Consultez et gérez les informations des stagiaires, formateurs, et administrateurs.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Gestion des Profils"
+        description="Consultez et gérez les informations des stagiaires, formateurs, et administrateurs."
+      />
 
       {/* Filters & Search */}
-      <div className="bg-white/85 dark:bg-slate-900/80 border border-slate-200/50 dark:border-slate-850 p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm backdrop-blur-md">
+      <div className="bg-surface/85 border border-border p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm backdrop-blur-md">
         <form onSubmit={handleSearchSubmit} className="flex gap-2 max-w-sm w-full">
           <div className="relative w-full">
-            <Search className="absolute left-3 top-2.5 text-slate-400 w-4 h-4" />
+            <Search className="absolute left-3 top-2.5 text-text-muted w-4 h-4" />
             <Input
               placeholder="Rechercher par nom, email..."
               className="pl-9 h-9 text-xs"
@@ -168,7 +163,7 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
 
         <div className="flex items-center gap-4 w-full sm:w-auto">
           <select
-            className="h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer w-full sm:w-40"
+            className="h-9 rounded-lg border border-border bg-surface text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer w-full sm:w-40"
             value={roleFilter}
             onChange={(e) => {
               setRoleFilter(e.target.value);
@@ -184,21 +179,26 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
       </div>
 
       {/* Data Grid Table */}
-      <div className="bg-white/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-slate-850 rounded-[24px] overflow-hidden shadow-sm backdrop-blur-md">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="bg-surface/90 border border-border rounded-[24px] overflow-hidden shadow-sm backdrop-blur-md"
+      >
         <div className="overflow-x-auto w-full">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <div className="flex flex-col items-center justify-center py-16 text-text-muted">
               <Loader2 className="w-8 h-8 animate-spin text-sky-500 mb-2" />
               <p className="text-xs font-semibold select-none">Chargement des profils...</p>
             </div>
           ) : profiles.length === 0 ? (
-            <div className="text-center py-16 text-slate-500 text-sm font-semibold select-none">
+            <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
               Aucun profil trouvé.
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-150 dark:border-slate-800 text-[10px] text-slate-400 uppercase tracking-widest font-extrabold bg-slate-50/50 dark:bg-slate-950/20 select-none">
+                <tr className="border-b border-border text-[10px] text-text-muted uppercase tracking-widest font-extrabold bg-surface select-none">
                   <th className="py-4 px-6">Membre</th>
                   <th className="py-4 px-6">Rôle</th>
                   <th className="py-4 px-6">Établissement & Centre</th>
@@ -206,17 +206,17 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
                   <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-850/60 text-xs">
+              <tbody className="divide-y divide-border text-xs">
                 {profiles.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850/20 transition-colors">
+                  <tr key={p.id} className="hover:bg-surface/50 transition-colors">
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-sky-500/10 text-sky-500 border border-sky-400/20 flex items-center justify-center font-extrabold select-none">
                           {p.full_name ? p.full_name.charAt(0).toUpperCase() : "U"}
                         </div>
                         <div>
-                          <p className="font-extrabold text-slate-900 dark:text-white">{p.full_name || "Sans Nom"}</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">{p.email}</p>
+                          <p className="font-extrabold text-foreground">{p.full_name || "Sans Nom"}</p>
+                          <p className="text-[10px] text-text-muted mt-0.5">{p.email}</p>
                         </div>
                       </div>
                     </td>
@@ -234,19 +234,19 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
                       </Badge>
                     </td>
                     <td className="py-4 px-6">
-                      <div className="space-y-0.5 text-slate-650 dark:text-slate-350">
+                      <div className="space-y-0.5 text-text-secondary">
                         <p className="flex items-center gap-1 font-semibold">
-                          <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <Building className="w-3.5 h-3.5 text-text-muted shrink-0" />
                           {p.center || "Non configuré"}
                         </p>
                         {p.department && (
-                          <p className="text-[10px] text-slate-400">{p.department}</p>
+                          <p className="text-[10px] text-text-muted">{p.department}</p>
                         )}
                       </div>
                     </td>
                     <td className="py-4 px-6">
-                      <span className="flex items-center gap-1 font-semibold text-slate-650 dark:text-slate-350">
-                        <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span className="flex items-center gap-1 font-semibold text-text-secondary">
+                        <GraduationCap className="w-3.5 h-3.5 text-text-muted shrink-0" />
                         {p.specialization || "Non configuré"}
                       </span>
                     </td>
@@ -256,7 +256,7 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 cursor-pointer border-slate-200"
+                            className="h-8 w-8 p-0 cursor-pointer border-border"
                             onClick={() => handleEditClick(p)}
                           >
                             <span className="text-sky-500">✏️</span>
@@ -266,7 +266,7 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 cursor-pointer border-slate-200 hover:border-red-200"
+                            className="h-8 w-8 p-0 cursor-pointer border-border hover:border-red-200"
                             onClick={() => handleDeleteClick(p.id)}
                           >
                             <Trash2 className="w-3.5 h-3.5 text-red-500" />
@@ -283,7 +283,7 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex justify-between items-center select-none text-xs font-semibold text-slate-450">
+          <div className="p-4 border-t border-border flex justify-between items-center select-none text-xs font-semibold text-text-secondary">
             <span>
               Affichage de la page {page} sur {totalPages}
             </span>
@@ -291,7 +291,7 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 font-bold border-slate-200"
+                className="h-8 font-bold border-border"
                 onClick={() => setPage(p => Math.max(p - 1, 1))}
                 disabled={page === 1}
               >
@@ -300,7 +300,7 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 font-bold border-slate-200"
+                className="h-8 font-bold border-border"
                 onClick={() => setPage(p => Math.min(p + 1, totalPages))}
                 disabled={page === totalPages}
               >
@@ -309,24 +309,24 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Edit Dialog Modal */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md border-white/10 bg-slate-900 text-white rounded-[24px]">
+        <DialogContent className="max-w-md border-border bg-surface text-foreground rounded-[24px]">
           <DialogHeader>
             <DialogTitle>Modifier le Profil</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-text-muted">
               Mettez à jour les informations de cet utilisateur.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleEditSubmit} className="space-y-4 pt-2">
             <div className="space-y-1">
-              <Label htmlFor="fullName" className="text-xs text-slate-300 font-bold uppercase">Nom Complet</Label>
+              <Label htmlFor="fullName" className="text-xs text-text-secondary font-bold uppercase">Nom Complet</Label>
               <Input
                 id="fullName"
-                className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                className="bg-background border-border text-foreground text-xs h-9"
                 value={editForm.fullName}
                 onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
                 required
@@ -335,19 +335,19 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="city" className="text-xs text-slate-300 font-bold uppercase">Ville</Label>
+                <Label htmlFor="city" className="text-xs text-text-secondary font-bold uppercase">Ville</Label>
                 <Input
                   id="city"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   value={editForm.city}
                   onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="department" className="text-xs text-slate-300 font-bold uppercase">Département</Label>
+                <Label htmlFor="department" className="text-xs text-text-secondary font-bold uppercase">Département</Label>
                 <Input
                   id="department"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   value={editForm.department}
                   onChange={(e) => setEditForm({ ...editForm, department: e.target.value })}
                 />
@@ -356,19 +356,19 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="center" className="text-xs text-slate-300 font-bold uppercase">Centre</Label>
+                <Label htmlFor="center" className="text-xs text-text-secondary font-bold uppercase">Centre</Label>
                 <Input
                   id="center"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   value={editForm.center}
                   onChange={(e) => setEditForm({ ...editForm, center: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="specialization" className="text-xs text-slate-300 font-bold uppercase">Spécialisation</Label>
+                <Label htmlFor="specialization" className="text-xs text-text-secondary font-bold uppercase">Spécialisation</Label>
                 <Input
                   id="specialization"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   value={editForm.specialization}
                   onChange={(e) => setEditForm({ ...editForm, specialization: e.target.value })}
                 />
@@ -376,17 +376,17 @@ export default function ProfilesClient({ initialData }: ProfilesClientProps) {
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="bio" className="text-xs text-slate-300 font-bold uppercase">Biographie</Label>
+              <Label htmlFor="bio" className="text-xs text-text-secondary font-bold uppercase">Biographie</Label>
               <textarea
                 id="bio"
-                className="w-full bg-slate-950 border border-white/10 rounded-lg text-white text-xs p-3.5 focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[80px]"
+                className="w-full bg-background border border-border rounded-lg text-foreground text-xs p-3.5 focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[80px]"
                 value={editForm.bio}
                 onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
               />
             </div>
 
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)} className="border-white/15 text-slate-400 hover:text-white">
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)} className="border-border text-text-muted hover:text-foreground">
                 Annuler
               </Button>
               <Button type="submit" size="sm" className="font-bold">

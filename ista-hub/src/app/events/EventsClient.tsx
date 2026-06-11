@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { createClient } from "@/lib/supabase/client";
 import { eventsService, Event } from "@/services/eventsService";
@@ -16,6 +16,10 @@ import {
   CheckCircle,
   Clock,
   Search,
+  ChevronDown,
+  ChevronUp,
+  TrendingUp,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +34,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { motion } from "framer-motion";
+import { PageHeader } from "@/components/ui/page-header";
 
 interface EventsClientProps {
   initialEvents: Event[];
@@ -41,6 +47,8 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
   const supabase = createClient();
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [registrations, setRegistrations] = useState<number[]>(initialRegistrations);
+  const [allRegistrations, setAllRegistrations] = useState<any[]>([]);
+  const [expandedEventId, setExpandedEventId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "calendar">("grid");
@@ -69,8 +77,26 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
       });
       setEvents(data);
 
+      let allRegs: any[] = [];
+      try {
+        allRegs = await registrationsService.list(supabase);
+      } catch (e) {
+        console.error("Error loading registrations:", e);
+        if (user) {
+          const userRegs = await registrationsService.listByUser(supabase, user.id);
+          allRegs = userRegs.map(ur => ({
+            id: Math.random(),
+            event_id: ur.event_id,
+            user_id: user.id,
+            created_at: new Date().toISOString(),
+            status: "registered"
+          }));
+        }
+      }
+      setAllRegistrations(allRegs);
+
       if (user) {
-        const userRegs = await registrationsService.listByUser(supabase, user.id);
+        const userRegs = allRegs.filter(r => r.user_id === user.id);
         setRegistrations(userRegs.map(r => r.event_id));
       }
     } catch (err: unknown) {
@@ -162,23 +188,75 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
     }
   };
 
-  const registerForEvent = async (eventId: number) => {
-    if (!user) return;
-    const isRegistered = registrations.includes(eventId);
+  const stats = useMemo(() => {
+    const totalEvents = events.length;
+    const totalRegs = allRegistrations.length;
+    
+    // Count waitlisted across all events (index >= 5 when grouped by event and sorted by created_at)
+    let waitlistCount = 0;
+    const registrationsByEvent: Record<number, any[]> = {};
+    allRegistrations.forEach(r => {
+      if (!registrationsByEvent[r.event_id]) {
+        registrationsByEvent[r.event_id] = [];
+      }
+      registrationsByEvent[r.event_id].push(r);
+    });
 
-    if (isRegistered) {
+    let popularEventTitle = "Aucun";
+    let maxRegs = 0;
+
+    events.forEach(e => {
+      const eventRegs = registrationsByEvent[e.id] || [];
+      eventRegs.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+      if (eventRegs.length > 5) {
+        waitlistCount += (eventRegs.length - 5);
+      }
+      if (eventRegs.length > maxRegs) {
+        maxRegs = eventRegs.length;
+        popularEventTitle = e.title;
+      }
+    });
+
+    return {
+      totalEvents,
+      totalRegs,
+      waitlistCount,
+      popularEventTitle: popularEventTitle.length > 20 ? popularEventTitle.slice(0, 20) + "..." : popularEventTitle
+    };
+  }, [events, allRegistrations]);
+
+  const registerForEvent = async (eventId: number) => {
+    if (!user) {
+      toast.error("Vous devez être connecté pour vous inscrire.");
+      return;
+    }
+
+    const alreadyRegistered = allRegistrations.some(r => r.event_id === eventId && r.user_id === user.id);
+    if (alreadyRegistered) {
       toast.info("Vous êtes déjà inscrit à cet événement.");
       return;
     }
+
+    const eventRegs = allRegistrations
+      .filter(r => r.event_id === eventId)
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    
+    const willBeWaitlisted = eventRegs.length >= 5;
 
     try {
       await registrationsService.create(supabase, {
         event_id: eventId,
         user_id: user.id,
-        status: "pending",
+        status: "registered",
       });
-      setRegistrations([...registrations, eventId]);
-      toast.success("Inscription envoyée ! En attente d'approbation.");
+      
+      toast.success(
+        willBeWaitlisted 
+          ? "Inscription réussie sur la liste d'attente !" 
+          : "Inscription enregistrée avec succès !"
+      );
+      
+      loadEvents();
     } catch (err: unknown) {
       toast.error("Erreur d'inscription: " + (err as Error).message);
     }
@@ -188,30 +266,77 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Événements Campus
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-medium">
-            Planifiez, gérez et inscrivez-vous aux séminaires, hackathons et tournois.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {isAdmin && (
+      <PageHeader
+        title="Événements Campus"
+        description="Planifiez, gérez et inscrivez-vous aux séminaires, hackathons et tournois."
+        actions={
+          isAdmin && (
             <Button onClick={() => setCreateOpen(true)} size="sm" className="font-bold select-none cursor-pointer">
               <Plus size={16} className="mr-1.5" /> Créer un Événement
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
+
+      {/* ─── Event Statistics Dashboard Cards ─── */}
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={{
+          hidden: { opacity: 0 },
+          visible: { transition: { staggerChildren: 0.05 } }
+        }}
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4 select-none"
+      >
+        <motion.div
+          variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+          className="bg-surface/80 p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between backdrop-blur-md"
+        >
+          <div className="flex justify-between items-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Total Événements</span>
+            <Calendar className="h-5 w-5 text-sky-500" />
+          </div>
+          <p className="text-2xl font-black text-foreground mt-2">{stats.totalEvents}</p>
+        </motion.div>
+        <motion.div
+          variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+          className="bg-surface/80 p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between backdrop-blur-md"
+        >
+          <div className="flex justify-between items-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Inscriptions</span>
+            <Users className="h-5 w-5 text-emerald-500" />
+          </div>
+          <p className="text-2xl font-black text-foreground mt-2">{stats.totalRegs}</p>
+        </motion.div>
+        <motion.div
+          variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+          className="bg-surface/80 p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between backdrop-blur-md"
+        >
+          <div className="flex justify-between items-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-600">Sur liste d&apos;attente</span>
+            <Clock className="h-5 w-5 text-amber-500" />
+          </div>
+          <p className="text-2xl font-black text-amber-700 mt-2">{stats.waitlistCount}</p>
+        </motion.div>
+        <motion.div
+          variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+          className="bg-surface/80 p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between backdrop-blur-md"
+        >
+          <div className="flex justify-between items-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Populaire</span>
+            <TrendingUp className="h-5 w-5 text-violet-500" />
+          </div>
+          <p className="text-sm font-bold text-foreground mt-2 truncate" title={stats.popularEventTitle}>
+            {stats.popularEventTitle}
+          </p>
+        </motion.div>
+      </motion.div>
 
       {/* Filters bar */}
-      <div className="bg-white/85 dark:bg-slate-900/80 border border-slate-200/50 dark:border-slate-850 p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm backdrop-blur-md">
+      <div className="bg-surface/85 border border-border p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm backdrop-blur-md">
         <form onSubmit={handleSearchSubmit} className="flex gap-2 max-w-sm w-full">
           <div className="relative w-full">
-            <Search className="absolute left-3 top-2.5 text-slate-400 w-4 h-4" />
+            <Search className="absolute left-3 top-2.5 text-text-muted w-4 h-4" />
             <Input
               placeholder="Rechercher un événement..."
               className="pl-9 h-9 text-xs"
@@ -224,7 +349,7 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
         <div className="flex gap-3 items-center w-full sm:w-auto justify-end">
           <select
-            className="h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer w-full sm:w-40"
+            className="h-9 rounded-lg border border-border bg-surface text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer w-full sm:w-40"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
@@ -236,16 +361,16 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
             <option value="cultural">Culturel</option>
           </select>
 
-          <div className="flex border border-slate-200 dark:border-slate-850 rounded-lg p-0.5 shrink-0 bg-slate-50 dark:bg-slate-950">
+          <div className="flex border border-border rounded-lg p-0.5 shrink-0 bg-surface">
             <button
               onClick={() => setViewMode("grid")}
-              className={cn("p-1.5 rounded-md cursor-pointer", viewMode === "grid" ? "bg-white dark:bg-slate-900 text-sky-500 shadow-sm" : "text-slate-400")}
+              className={cn("p-1.5 rounded-md cursor-pointer", viewMode === "grid" ? "bg-surface text-sky-500 shadow-sm" : "text-text-muted")}
             >
               <Grid size={16} />
             </button>
             <button
               onClick={() => setViewMode("calendar")}
-              className={cn("p-1.5 rounded-md cursor-pointer", viewMode === "calendar" ? "bg-white dark:bg-slate-900 text-sky-500 shadow-sm" : "text-slate-400")}
+              className={cn("p-1.5 rounded-md cursor-pointer", viewMode === "calendar" ? "bg-surface text-sky-500 shadow-sm" : "text-text-muted")}
             >
               <Calendar size={16} />
             </button>
@@ -255,70 +380,111 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
       {/* Grid or Calendar Layout View */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+        <div className="flex flex-col items-center justify-center py-16 text-text-muted">
           <Loader2 className="w-8 h-8 animate-spin text-sky-500 mb-2" />
           <p className="text-xs font-semibold">Chargement des événements...</p>
         </div>
       ) : events.length === 0 ? (
-        <div className="text-center py-16 text-slate-500 text-sm font-semibold select-none">
+        <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
           Aucun événement trouvé.
         </div>
       ) : viewMode === "grid" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { transition: { staggerChildren: 0.05 } }
+          }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        >
           {events.map((e) => {
-            const isRegistered = registrations.includes(e.id);
+            const eventRegs = allRegistrations
+              .filter(r => r.event_id === e.id)
+              .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+            
+            const userRegIndex = eventRegs.findIndex(r => r.user_id === user?.id);
+            const isRegistered = userRegIndex !== -1;
+            const isWaitlisted = isRegistered && userRegIndex >= 5;
+            const waitlistPosition = isWaitlisted ? (userRegIndex - 5 + 1) : 0;
+            
+            const isFull = eventRegs.length >= 5;
+
             return (
-              <div
+              <motion.div
                 key={e.id}
-                className="bg-white/80 dark:bg-slate-900/80 border border-slate-200/50 dark:border-slate-850 rounded-[28px] p-6 shadow-sm flex flex-col justify-between backdrop-blur-md group hover:border-slate-350 dark:hover:border-slate-750 transition-all duration-300 relative overflow-hidden"
+                variants={{
+                  hidden: { opacity: 0, y: 20 },
+                  visible: { opacity: 1, y: 0 }
+                }}
+                className="bg-surface/80 border border-border rounded-[28px] p-6 shadow-sm flex flex-col justify-between backdrop-blur-md group hover:border-slate-350 transition-all duration-300 relative overflow-hidden"
               >
                 <div>
-                  <div className="flex justify-between items-start gap-4">
+                  <div className="flex justify-between items-center gap-4">
                     <span className="text-[10px] font-extrabold text-sky-500 uppercase tracking-widest flex items-center gap-1">
                       <Tag size={12} />
                       {e.category || "Général"}
                     </span>
 
-                    {isAdmin && (
-                      <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 w-8 p-0 cursor-pointer border-slate-200"
-                          onClick={() => handleEditClick(e)}
+                    <div className="flex items-center gap-2">
+                      {isRegistered && (
+                        <span
+                          className={cn(
+                            "text-[10px] font-bold px-2.5 py-0.5 rounded-full border select-none animate-fade-in",
+                            isWaitlisted
+                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                              : "bg-green-50 text-green-700 border-green-200"
+                          )}
                         >
-                          <span className="text-sky-500 text-xs">✏️</span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 w-8 p-0 cursor-pointer border-slate-200 hover:border-red-200"
-                          onClick={() => handleDeleteClick(e.id)}
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                        </Button>
-                      </div>
-                    )}
+                          {isWaitlisted ? `File d'attente (Pos. ${waitlistPosition})` : "Confirmé"}
+                        </span>
+                      )}
+
+                      {isAdmin && (
+                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 w-8 p-0 cursor-pointer border-border"
+                            onClick={() => handleEditClick(e)}
+                          >
+                            <span className="text-sky-500 text-xs">✏️</span>
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 w-8 p-0 cursor-pointer border-border hover:border-red-200"
+                            onClick={() => handleDeleteClick(e.id)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-3">{e.title}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium leading-relaxed line-clamp-3">
+                  <h3 className="text-lg font-bold text-foreground mt-3">{e.title}</h3>
+                  <p className="text-xs text-text-secondary mt-2 font-medium leading-relaxed line-clamp-3">
                     {e.description || "Pas de description."}
                   </p>
 
-                  <div className="mt-4 space-y-2 border-t border-slate-100 dark:border-slate-850/60 pt-3 text-xs font-semibold text-slate-650 dark:text-slate-350">
+                  <div className="mt-4 space-y-2 border-t border-border pt-3 text-xs font-semibold text-text-secondary">
                     <p className="flex items-center gap-2">
-                      <Clock size={14} className="text-slate-400" />
+                      <Clock size={14} className="text-text-muted" />
                       {new Date(e.event_date).toLocaleString("fr-FR")}
                     </p>
                     <p className="flex items-center gap-2">
-                      <MapPin size={14} className="text-slate-400" />
+                      <MapPin size={14} className="text-text-muted" />
                       {e.location || "En ligne"}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-850/60 flex justify-end">
+                <div className="pt-4 mt-6 border-t border-border flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-text-muted">
+                    {eventRegs.length} inscrit(s) / max 5
+                  </span>
+                  
                   <Button
                     size="sm"
                     variant={isRegistered ? "outline" : "default"}
@@ -330,22 +496,24 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
                       <>
                         <CheckCircle size={14} className="mr-1.5 text-emerald-500" /> Inscrit
                       </>
+                    ) : isFull ? (
+                      "S'inscrire (Liste d'attente)"
                     ) : (
                       "S'inscrire"
                     )}
                   </Button>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       ) : (
         /* Calendar Monthly View Placeholder */
-        <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/50 dark:border-slate-850 rounded-[28px] p-6 shadow-sm backdrop-blur-md">
+        <div className="bg-surface/95 border border-border rounded-[28px] p-6 shadow-sm backdrop-blur-md">
           <div className="flex justify-between items-center mb-4 select-none">
-            <h3 className="font-extrabold text-sm text-slate-800 dark:text-white">Juin 2026</h3>
+            <h3 className="font-extrabold text-sm text-foreground">Juin 2026</h3>
           </div>
-          <div className="grid grid-cols-7 gap-3 text-center text-xs font-bold text-slate-400">
+          <div className="grid grid-cols-7 gap-3 text-center text-xs font-bold text-text-muted">
             <span>Dim</span><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span>
             {Array.from({ length: 30 }, (_, i) => {
               const dayNum = i + 1;
@@ -358,11 +526,11 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
                 <div
                   key={i}
                   className={cn(
-                    "min-h-[70px] border border-slate-100 dark:border-slate-800/40 rounded-xl p-1.5 flex flex-col justify-between items-start text-left relative",
+                    "min-h-[70px] border border-border rounded-xl p-1.5 flex flex-col justify-between items-start text-left relative",
                     matchingEvents.length > 0 && "bg-sky-500/5 border-sky-500/20"
                   )}
                 >
-                  <span className="text-[10px] text-slate-400 font-bold">{dayNum}</span>
+                  <span className="text-[10px] text-text-muted font-bold">{dayNum}</span>
                   {matchingEvents.map(me => (
                     <div
                       key={me.id}
@@ -379,22 +547,119 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
         </div>
       )}
 
+      {/* ─── Event Participation Dashboard (Admins & Trainers) ─── */}
+      {(profile?.role === "admin" || profile?.role === "trainer") && (
+        <div className="bg-surface/80 border border-border shadow-sm rounded-2xl p-6 backdrop-blur-md mt-6 select-none">
+          <div className="flex items-center gap-2 mb-4">
+            <Users className="h-5 w-5 text-sky-500" />
+            <h2 className="text-lg font-extrabold text-foreground">Tableau de Participation & Liste d&apos;attente</h2>
+          </div>
+          <p className="text-xs text-text-secondary mb-4 font-medium">
+            Suivi en temps réel des inscriptions par événement, avec attribution automatique en file d&apos;attente selon l&apos;ordre chronologique de demande.
+          </p>
+
+          <div className="space-y-3">
+            {events.map((e) => {
+              const eventRegs = allRegistrations
+                .filter((r) => r.event_id === e.id)
+                .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+              const enrolledRegs = eventRegs.slice(0, 5);
+              const waitlistedRegs = eventRegs.slice(5);
+              const isExpanded = expandedEventId === e.id;
+
+              return (
+                <div key={e.id} className="border border-border rounded-xl overflow-hidden bg-surface">
+                  <div
+                    onClick={() => setExpandedEventId(isExpanded ? null : e.id)}
+                    className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 cursor-pointer hover:bg-surface/20 transition-colors gap-2"
+                  >
+                    <div>
+                      <h3 className="text-sm font-bold text-foreground">{e.title}</h3>
+                      <p className="text-[10px] text-text-muted font-medium mt-0.5">
+                        {new Date(e.event_date).toLocaleDateString("fr-FR")} | {e.location || "En ligne"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-[10px] font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
+                        Confirmés: {enrolledRegs.length}/5
+                      </span>
+                      {waitlistedRegs.length > 0 && (
+                        <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                          En attente: {waitlistedRegs.length}
+                        </span>
+                      )}
+                      {isExpanded ? <ChevronUp className="h-4 w-4 text-text-muted" /> : <ChevronDown className="h-4 w-4 text-text-muted" />}
+                    </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="p-4 bg-surface border-t border-border">
+                      {eventRegs.length === 0 ? (
+                        <p className="text-xs text-text-muted py-1 text-center font-medium">Aucune inscription pour cet événement.</p>
+                      ) : (
+                        <div className="overflow-x-auto w-full">
+                          <table className="w-full text-left text-xs border-collapse">
+                            <thead>
+                              <tr className="text-[9px] text-text-muted font-bold uppercase tracking-wider border-b border-border pb-2">
+                                <th className="pb-2">Stagiaire</th>
+                                <th className="pb-2">Email</th>
+                                <th className="pb-2">Date d&apos;inscription</th>
+                                <th className="pb-2 text-right">Statut</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                              {eventRegs.map((r, idx) => {
+                                const isUserWaitlisted = idx >= 5;
+                                const p = r.profiles || { full_name: "Stagiaire", email: "—" };
+                                return (
+                                  <tr key={r.id} className="hover:bg-surface/30">
+                                    <td className="py-2 font-semibold text-foreground">{p.full_name || "Stagiaire"}</td>
+                                    <td className="py-2 text-text-secondary">{p.email}</td>
+                                    <td className="py-2 text-text-muted">{new Date(r.created_at).toLocaleString("fr-FR")}</td>
+                                    <td className="py-2 text-right">
+                                      <span
+                                        className={cn(
+                                          "inline-block py-0.5 px-2 rounded-full text-[9px] font-bold",
+                                          isUserWaitlisted
+                                            ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                            : "bg-green-50 text-green-700 border border-green-200"
+                                        )}
+                                      >
+                                        {isUserWaitlisted ? `File d'attente (Pos. ${idx - 5 + 1})` : "Confirmé"}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-w-md border-white/10 bg-slate-900 text-white rounded-[24px]">
+        <DialogContent className="max-w-md border-border bg-surface text-foreground rounded-[24px]">
           <DialogHeader>
             <DialogTitle>Créer un Événement</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-text-muted">
               Remplissez les informations ci-dessous pour publier un événement.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateSubmit} className="space-y-4 pt-2">
             <div className="space-y-1">
-              <Label htmlFor="title" className="text-xs text-slate-300 font-bold uppercase">Titre de l&apos;événement</Label>
+              <Label htmlFor="title" className="text-xs text-text-secondary font-bold uppercase">Titre de l&apos;événement</Label>
               <Input
                 id="title"
-                className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                className="bg-background border-border text-foreground text-xs h-9"
                 placeholder="Hackathon OFPPT 2026"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -404,10 +669,10 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="category" className="text-xs text-slate-300 font-bold uppercase">Catégorie</Label>
+                <Label htmlFor="category" className="text-xs text-text-secondary font-bold uppercase">Catégorie</Label>
                 <select
                   id="category"
-                  className="w-full h-9 rounded-lg border border-white/10 bg-slate-950 text-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+                  className="w-full h-9 rounded-lg border border-border bg-background text-foreground text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                 >
@@ -420,11 +685,11 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
                 </select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="eventDate" className="text-xs text-slate-300 font-bold uppercase">Date de l&apos;événement</Label>
+                <Label htmlFor="eventDate" className="text-xs text-text-secondary font-bold uppercase">Date de l&apos;événement</Label>
                 <Input
                   id="eventDate"
                   type="datetime-local"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9 cursor-pointer"
+                  className="bg-background border-border text-foreground text-xs h-9 cursor-pointer"
                   value={form.eventDate}
                   onChange={(e) => setForm({ ...form, eventDate: e.target.value })}
                   required
@@ -434,20 +699,20 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="location" className="text-xs text-slate-300 font-bold uppercase">Lieu / Salle</Label>
+                <Label htmlFor="location" className="text-xs text-text-secondary font-bold uppercase">Lieu / Salle</Label>
                 <Input
                   id="location"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   placeholder="Grand Amphithéâtre"
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="imageUrl" className="text-xs text-slate-300 font-bold uppercase">Image (URL)</Label>
+                <Label htmlFor="imageUrl" className="text-xs text-text-secondary font-bold uppercase">Image (URL)</Label>
                 <Input
                   id="imageUrl"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   placeholder="https://example.com/image.jpg"
                   value={form.imageUrl}
                   onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
@@ -456,17 +721,17 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="description" className="text-xs text-slate-300 font-bold uppercase">Description</Label>
+              <Label htmlFor="description" className="text-xs text-text-secondary font-bold uppercase">Description</Label>
               <textarea
                 id="description"
-                className="w-full bg-slate-950 border border-white/10 rounded-lg text-white text-xs p-3.5 focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[80px]"
+                className="w-full bg-background border border-border rounded-lg text-foreground text-xs p-3.5 focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[80px]"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
             </div>
 
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => setCreateOpen(false)} className="border-white/15 text-slate-400 hover:text-white">
+              <Button type="button" variant="outline" size="sm" onClick={() => setCreateOpen(false)} className="border-border text-text-muted hover:text-foreground">
                 Annuler
               </Button>
               <Button type="submit" size="sm" className="font-bold">
@@ -479,20 +744,20 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
       {/* Edit Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md border-white/10 bg-slate-900 text-white rounded-[24px]">
+        <DialogContent className="max-w-md border-border bg-surface text-foreground rounded-[24px]">
           <DialogHeader>
             <DialogTitle>Modifier l&apos;Événement</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-text-muted">
               Modifiez les informations de l&apos;événement sélectionné.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleEditSubmit} className="space-y-4 pt-2">
             <div className="space-y-1">
-              <Label htmlFor="editTitle" className="text-xs text-slate-300 font-bold uppercase">Titre de l&apos;événement</Label>
+              <Label htmlFor="editTitle" className="text-xs text-text-secondary font-bold uppercase">Titre de l&apos;événement</Label>
               <Input
                 id="editTitle"
-                className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                className="bg-background border-border text-foreground text-xs h-9"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
@@ -501,10 +766,10 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="editCategory" className="text-xs text-slate-300 font-bold uppercase">Catégorie</Label>
+                <Label htmlFor="editCategory" className="text-xs text-text-secondary font-bold uppercase">Catégorie</Label>
                 <select
                   id="editCategory"
-                  className="w-full h-9 rounded-lg border border-white/10 bg-slate-950 text-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+                  className="w-full h-9 rounded-lg border border-border bg-background text-foreground text-xs px-3 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                 >
@@ -517,11 +782,11 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
                 </select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="editEventDate" className="text-xs text-slate-300 font-bold uppercase">Date de l&apos;événement</Label>
+                <Label htmlFor="editEventDate" className="text-xs text-text-secondary font-bold uppercase">Date de l&apos;événement</Label>
                 <Input
                   id="editEventDate"
                   type="datetime-local"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9 cursor-pointer"
+                  className="bg-background border-border text-foreground text-xs h-9 cursor-pointer"
                   value={form.eventDate}
                   onChange={(e) => setForm({ ...form, eventDate: e.target.value })}
                   required
@@ -531,19 +796,19 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="editLocation" className="text-xs text-slate-300 font-bold uppercase">Lieu / Salle</Label>
+                <Label htmlFor="editLocation" className="text-xs text-text-secondary font-bold uppercase">Lieu / Salle</Label>
                 <Input
                   id="editLocation"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="editImageUrl" className="text-xs text-slate-300 font-bold uppercase">Image (URL)</Label>
+                <Label htmlFor="editImageUrl" className="text-xs text-text-secondary font-bold uppercase">Image (URL)</Label>
                 <Input
                   id="editImageUrl"
-                  className="bg-slate-950 border-white/10 text-white text-xs h-9"
+                  className="bg-background border-border text-foreground text-xs h-9"
                   value={form.imageUrl}
                   onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                 />
@@ -551,17 +816,17 @@ export default function EventsClient({ initialEvents, initialRegistrations }: Ev
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="editDescription" className="text-xs text-slate-300 font-bold uppercase">Description</Label>
+              <Label htmlFor="editDescription" className="text-xs text-text-secondary font-bold uppercase">Description</Label>
               <textarea
                 id="editDescription"
-                className="w-full bg-slate-950 border border-white/10 rounded-lg text-white text-xs p-3.5 focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[80px]"
+                className="w-full bg-background border border-border rounded-lg text-foreground text-xs p-3.5 focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[80px]"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
             </div>
 
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)} className="border-white/15 text-slate-400 hover:text-white">
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)} className="border-border text-text-muted hover:text-foreground">
                 Annuler
               </Button>
               <Button type="submit" size="sm" className="font-bold">

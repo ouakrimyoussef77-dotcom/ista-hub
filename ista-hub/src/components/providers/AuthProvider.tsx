@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
 import { Profile } from "@/services/profilesService";
+import { toast } from "sonner";
 
 import type { User } from "@supabase/supabase-js";
 
@@ -26,16 +26,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
-  const router = useRouter();
 
   async function loadProfile(userId: string) {
     try {
-      const { data, error } = await supabase
+      const { data, error } = (await supabase
         .from("profiles")
         .select("*")
         .eq("id", userId)
-        .maybeSingle();
+        .maybeSingle()) as { data: any; error: any };
       if (!error && data) {
+        if (data.department === "Suspended") {
+          toast.error("Votre compte a été suspendu par l'administration.");
+          await supabase.auth.signOut();
+          setUser(null);
+          setProfile(null);
+          window.location.href = "/login?suspended=true";
+          return;
+        }
         setProfile(data);
       }
     } catch (err) {
@@ -76,8 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
+    window.location.href = "/login";
   };
 
   return (

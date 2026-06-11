@@ -6,13 +6,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
-import { KeyRound, Mail, Loader2, Compass, ShieldCheck } from "lucide-react";
+import { KeyRound, Mail, Loader2, GraduationCap, Users, Calendar, FolderOpen, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import { CAMPUS_IMAGES } from "@/lib/campus-images";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Veuillez saisir une adresse email valide." }),
@@ -58,169 +59,216 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen bg-slate-950 overflow-hidden select-none">
-      
-      {/* Left side: Premium Campus / Technology Graphic Illustration */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-12 flex-col justify-between relative overflow-hidden border-r border-slate-900">
-        {/* Glow Ambient nodes */}
-        <div className="absolute top-[-100px] left-[-100px] w-[500px] h-[500px] bg-sky-500/10 rounded-full glow-blur-circle pointer-events-none" />
-        <div className="absolute bottom-[-150px] right-[-100px] w-[600px] h-[600px] bg-indigo-500/10 rounded-full glow-blur-circle pointer-events-none" />
+    <div className="flex min-h-screen w-full bg-background animate-fade-in-up">
+      {/* LEFT SIDE (60% Desktop, 50% Tablet, Hidden on Mobile) */}
+      <div className="relative hidden md:flex md:w-1/2 lg:w-[60%] h-screen sticky top-0 overflow-hidden flex-col justify-between p-12 text-white">
+        <Image
+          src={CAMPUS_IMAGES.campus}
+          alt="Campus"
+          fill
+          priority
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 60vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-black/50" />
 
-        {/* Brand/Header Logo */}
-        <Link href="/" className="flex items-center gap-3 z-10">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-500 text-white font-extrabold shadow-lg shadow-sky-500/20 border border-white/20">
-            IH
-          </div>
-          <span className="text-white font-black text-xl tracking-wide">ISTA Hub</span>
-        </Link>
-
-        {/* Dynamic Vector Illustration & Floating Cards */}
-        <div className="flex-1 flex flex-col justify-center items-center relative py-12 z-10">
-          {/* Floating Card 1: Inscriptions */}
-          <div className="absolute top-1/4 left-8 bg-white/5 border border-white/10 backdrop-blur-md p-3.5 rounded-2xl shadow-xl flex items-center gap-3 animate-pulse">
-            <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400">
-              <Compass size={16} />
+        {/* Content Centered Vertically */}
+        <div className="relative z-10 flex flex-col justify-between h-full max-w-xl">
+          {/* Top Logo */}
+          <div className="flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
+              <GraduationCap className="h-5 w-5 text-white" />
             </div>
-            <div>
-              <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Inscriptions</span>
-              <p className="text-xs font-bold text-white mt-0.5">+12% cette semaine</p>
-            </div>
+            <span className="text-xl font-bold tracking-wider text-white drop-shadow-sm">ISTA Hub</span>
           </div>
 
-          {/* Floating Card 2: Exams */}
-          <div className="absolute bottom-1/4 right-8 bg-white/5 border border-white/10 backdrop-blur-md p-3.5 rounded-2xl shadow-xl flex items-center gap-3 animate-pulse" style={{ animationDelay: '1.5s' }}>
-            <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
-              <ShieldCheck size={16} />
+          <div className="my-auto py-12">
+            <div className="space-y-3">
+              <span className="text-xs font-bold uppercase tracking-[0.3em] text-blue-400 drop-shadow-sm">
+                ISTA Hub
+              </span>
+              <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl text-white drop-shadow-md leading-tight">
+                Digital Academic Platform
+              </h1>
+              <p className="text-xl font-semibold text-slate-200 drop-shadow-sm">
+                ISTA Kasba Tadla
+              </p>
             </div>
-            <div>
-              <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Sécurité</span>
-              <p className="text-xs font-bold text-white mt-0.5">Accès Crypté SSL</p>
+
+            <p className="mt-6 text-base text-slate-300 leading-relaxed drop-shadow-sm max-w-md">
+              "Connect, learn, collaborate and manage your academic journey through a modern academic platform."
+            </p>
+
+            {/* 4 small glass cards */}
+            <div className="grid grid-cols-2 gap-4 mt-10">
+              <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-4 flex items-center gap-3 shadow-lg hover:bg-white/15 hover:scale-[1.03] hover:shadow-xl transition-all duration-200 cursor-pointer">
+                <div className="p-2 bg-white/10 rounded-xl">
+                  <GraduationCap className="h-5 w-5 text-blue-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-slate-300">Students</p>
+                  <p className="font-bold text-base text-white">1250+</p>
+                </div>
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-4 flex items-center gap-3 shadow-lg hover:bg-white/15 hover:scale-[1.03] hover:shadow-xl transition-all duration-200 cursor-pointer">
+                <div className="p-2 bg-white/10 rounded-xl">
+                  <Users className="h-5 w-5 text-indigo-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-slate-300">Clubs</p>
+                  <p className="font-bold text-base text-white">15+</p>
+                </div>
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-4 flex items-center gap-3 shadow-lg hover:bg-white/15 hover:scale-[1.03] hover:shadow-xl transition-all duration-200 cursor-pointer">
+                <div className="p-2 bg-white/10 rounded-xl">
+                  <Calendar className="h-5 w-5 text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-slate-300">Events</p>
+                  <p className="font-bold text-base text-white">24+</p>
+                </div>
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-4 flex items-center gap-3 shadow-lg hover:bg-white/15 hover:scale-[1.03] hover:shadow-xl transition-all duration-200 cursor-pointer">
+                <div className="p-2 bg-white/10 rounded-xl">
+                  <FolderOpen className="h-5 w-5 text-sky-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-slate-300">Resources</p>
+                  <p className="font-bold text-base text-white">120+</p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <svg viewBox="0 0 200 200" className="w-64 h-64 drop-shadow-2xl opacity-85">
-            <defs>
-              <linearGradient id="illustrationGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#38BDF8" />
-                <stop offset="50%" stopColor="#0EA5E9" />
-                <stop offset="100%" stopColor="#6366F1" />
-              </linearGradient>
-            </defs>
-            <circle cx="100" cy="100" r="80" fill="none" stroke="url(#illustrationGrad)" strokeWidth="1.5" strokeDasharray="3,8" className="animate-spin-slow" />
-            <circle cx="100" cy="100" r="60" fill="none" stroke="url(#illustrationGrad)" strokeWidth="2.5" opacity="0.4" />
-            <polygon points="100,50 143,75 143,125 100,150 57,125 57,75" fill="none" stroke="url(#illustrationGrad)" strokeWidth="2" />
-            <path d="M100 65 L130 82 L100 99 L70 82 Z" fill="url(#illustrationGrad)" opacity="0.6" />
-            <path d="M80 90 L80 115 L100 125 L120 115 L120 90" fill="none" stroke="url(#illustrationGrad)" strokeWidth="1.5" />
-          </svg>
-        </div>
-
-        {/* Text bottom */}
-        <div className="z-10 space-y-2">
-          <h2 className="text-2xl font-extrabold text-white">L&apos;excellence de la formation OFPPT</h2>
-          <p className="text-sm text-slate-400 leading-relaxed font-medium">
-            Simplifiez vos démarches académiques et restez informés à chaque étape de votre cursus professionnel.
-          </p>
+          <div className="text-xs text-slate-400">
+            © {new Date().getFullYear()} ISTA Kasba Tadla. Tous droits réservés.
+          </div>
         </div>
       </div>
 
-      {/* Right side: Glassmorphic Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative overflow-hidden bg-slate-950">
-        {/* Glow ambient background nodes */}
-        <div className="absolute top-1/3 right-1/4 w-[350px] h-[350px] bg-sky-500/10 rounded-full glow-blur-circle pointer-events-none" />
-        
-        <Card className="w-full max-w-md border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-2xl relative z-10 p-3 rounded-[32px]">
-          <CardHeader className="space-y-3 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 shadow-lg shadow-sky-500/25 border border-white/20 hover:scale-110 transition-transform duration-300">
-              <KeyRound className="h-6 w-6 text-white" />
+      {/* RIGHT SIDE (40% Desktop, 50% Tablet, 100% Mobile) */}
+      <div className="w-full md:w-1/2 lg:w-[40%] min-h-screen flex items-center justify-center p-6 sm:p-12">
+        <div className="w-full max-w-md bg-surface rounded-[24px] shadow-2xl border border-border p-10 flex flex-col justify-center">
+          
+          {/* Back Button */}
+          <div className="flex justify-start">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-md p-1 -ml-1 mb-6"
+              aria-label="Retour à l'accueil"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Retour à l'accueil</span>
+            </Link>
+          </div>
+
+          {/* Mobile Logo */}
+          <div className="flex items-center gap-2 mb-6 md:hidden">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+              <GraduationCap className="h-5 w-5 text-primary" />
             </div>
-            <CardTitle className="text-3xl font-extrabold tracking-tight text-white">
+            <span className="text-lg font-bold tracking-wider text-foreground">ISTA Hub</span>
+          </div>
+
+          <div className="mb-8 text-center md:text-left">
+            <h2 className="text-3xl font-extrabold tracking-tight text-foreground">
               Connexion
-            </CardTitle>
-            <CardDescription className="text-slate-400 text-sm font-medium">
-              Saisissez vos identifiants pour ouvrir votre session de gestion.
-            </CardDescription>
-          </CardHeader>
+            </h2>
+            <p className="text-sm font-medium text-text-secondary mt-2">
+              Accédez à votre espace académique
+            </p>
+          </div>
 
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              {/* Email Input */}
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-350 text-xs font-bold uppercase tracking-wider">Adresse Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-500" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="admin@istahub.ma"
-                    className="pl-11 border-white/10 bg-slate-950/50 text-white placeholder:text-slate-600 focus:ring-sky-400 focus:border-sky-400 focus:bg-slate-950"
-                    disabled={loading}
-                    {...register("email")}
-                  />
-                </div>
-                {errors.email && (
-                  <p className="text-xs text-red-400 font-medium pl-1">{errors.email.message}</p>
-                )}
-              </div>
-
-              {/* Password Input */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-slate-350 text-xs font-bold uppercase tracking-wider">Mot de Passe</Label>
-                  <Link href="/forgot-password" className="text-xs text-sky-400 hover:underline">Mot de passe oublié ?</Link>
-                </div>
-                <div className="relative">
-                  <KeyRound className="absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-500" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    className="pl-11 border-white/10 bg-slate-950/50 text-white placeholder:text-slate-600 focus:ring-sky-400 focus:border-sky-400 focus:bg-slate-950"
-                    disabled={loading}
-                    {...register("password")}
-                  />
-                </div>
-                {errors.password && (
-                  <p className="text-xs text-red-400 font-medium pl-1">{errors.password.message}</p>
-                )}
-              </div>
-
-              {/* Remember Me */}
-              <div className="flex items-center gap-2.5 pt-1">
-                <input
-                  type="checkbox"
-                  id="remember-me"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-white/15 bg-slate-950 text-sky-400 focus:ring-sky-400 cursor-pointer"
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-foreground">
+                Adresse Email
+              </Label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-text-secondary" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="admin@istahub.ma"
+                  className="h-11 border-border rounded-xl bg-surface pl-11 text-foreground placeholder:text-text-muted focus:border-primary focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary/20"
+                  disabled={loading}
+                  aria-label="Adresse Email"
+                  aria-required="true"
+                  {...register("email")}
                 />
-                <Label htmlFor="remember-me" className="text-slate-350 text-xs font-medium cursor-pointer">Se souvenir de moi</Label>
               </div>
-
-              {/* Action Submit */}
-              <Button
-                type="submit"
-                className="w-full text-white mt-4 cursor-pointer font-bold tracking-wide"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Connexion en cours...
-                  </>
-                ) : (
-                  "Se Connecter"
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center border-t border-white/5 pt-4 text-xs font-semibold text-slate-400">
-              Vous n&apos;avez pas de compte ?{" "}
-              <Link href="/register" className="text-sky-400 hover:underline">
-                Créer un compte
-              </Link>
+              {errors.email && (
+                <p className="pl-1 text-xs font-medium text-danger">{errors.email.message}</p>
+              )}
             </div>
-          </CardContent>
-        </Card>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Mot de Passe
+                </Label>
+                <Link href="/forgot-password" className="text-xs text-primary hover:text-primary-hover hover:underline font-medium">
+                  Mot de passe oublié ?
+                </Link>
+              </div>
+              <div className="relative">
+                <KeyRound className="absolute left-3.5 top-3.5 h-4 w-4 text-text-secondary" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  className="h-11 border-border rounded-xl bg-surface pl-11 text-foreground placeholder:text-text-muted focus:border-primary focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary/20"
+                  disabled={loading}
+                  aria-label="Mot de passe"
+                  aria-required="true"
+                  {...register("password")}
+                />
+              </div>
+              {errors.password && (
+                <p className="pl-1 text-xs font-medium text-danger">{errors.password.message}</p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              <input
+                type="checkbox"
+                id="remember-me"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 cursor-pointer rounded border-border bg-surface text-primary focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+              <Label htmlFor="remember-me" className="cursor-pointer text-xs font-medium text-text-secondary">
+                Se souvenir de moi
+              </Label>
+            </div>
+
+            <Button
+              type="submit"
+              className="mt-2 h-12 w-full cursor-pointer font-bold tracking-wide text-white bg-primary hover:bg-primary-hover rounded-xl transition-all shadow-lg shadow-primary/20"
+              disabled={loading}
+              aria-label="Se connecter"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Connexion en cours...
+                </>
+              ) : (
+                "Se Connecter"
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-8 border-t border-border pt-5 text-center text-sm font-medium text-text-secondary">
+            Vous n&apos;avez pas de compte ?{" "}
+            <Link href="/register" className="font-semibold text-primary hover:text-primary-hover hover:underline">
+              Créer un compte
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

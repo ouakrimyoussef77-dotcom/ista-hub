@@ -233,6 +233,114 @@ export interface Database {
           created_at?: string;
         };
       };
+      attendance: {
+        Row: {
+          id: string;
+          student_id: string;
+          session_date: string;
+          status: "Present" | "Absent" | "Late" | "Excused";
+          notes: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          session_date: string;
+          status: "Present" | "Absent" | "Late" | "Excused";
+          notes?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          session_date?: string;
+          status?: "Present" | "Absent" | "Late" | "Excused";
+          notes?: string | null;
+          created_at?: string;
+        };
+      };
+      schedules: {
+        Row: {
+          id: string;
+          centre: string;
+          filiere: string;
+          group_name: string;
+          module: string;
+          trainer_id: string;
+          room: string;
+          day: string;
+          start_time: string;
+          end_time: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          centre: string;
+          filiere: string;
+          group_name: string;
+          module: string;
+          trainer_id: string;
+          room: string;
+          day: string;
+          start_time: string;
+          end_time: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          centre?: string;
+          filiere?: string;
+          group_name?: string;
+          module?: string;
+          trainer_id?: string;
+          room?: string;
+          day?: string;
+          start_time?: string;
+          end_time?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      grades: {
+        Row: {
+          id: string;
+          student_id: string;
+          module: string;
+          cc1: number;
+          cc2: number;
+          exam: number;
+          average: number;
+          remark: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          module: string;
+          cc1: number;
+          cc2: number;
+          exam: number;
+          average?: number;
+          remark?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          module?: string;
+          cc1?: number;
+          cc2?: number;
+          exam?: number;
+          average?: number;
+          remark?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
   };
 }
