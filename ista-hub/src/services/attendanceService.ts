@@ -1,9 +1,13 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/lib/supabase/types";
+import { withContext } from "@/lib/logger";
+
+const log = withContext("Attendance");
 
 export type Attendance = Database["public"]["Tables"]["attendance"]["Row"];
 export type AttendanceInsert = Database["public"]["Tables"]["attendance"]["Insert"];
 export type AttendanceUpdate = Database["public"]["Tables"]["attendance"]["Update"];
+export type AttendanceStatus = Attendance["status"];
 
 export type AttendanceWithProfile = Attendance & {
   profiles: Database["public"]["Tables"]["profiles"]["Row"] | null;
@@ -28,8 +32,8 @@ export const attendanceService = {
     record: { student_id: string; session_date: string; status: "Present" | "Absent" | "Late" | "Excused"; notes?: string | null }
   ): Promise<Attendance | null> {
     try {
-      const { data: existing, error: fetchError } = await (supabase
-        .from("attendance") as any)
+      const { data: existing, error: fetchError }: { data: { id: string } | null; error: any } = await supabase
+        .from("attendance")
         .select("id")
         .eq("student_id", record.student_id)
         .eq("session_date", record.session_date)
@@ -37,7 +41,7 @@ export const attendanceService = {
 
       if (fetchError) {
         if (isTableNotFound(fetchError)) {
-          console.warn("Attendance table not found — skipping mark:", fetchError.message);
+          log.warn("Attendance table not found — skipping mark:", fetchError.message);
           return null;
         }
         throw fetchError;
@@ -46,27 +50,28 @@ export const attendanceService = {
       if (existing) {
         const { data, error } = await (supabase.from("attendance") as any)
           .update({ status: record.status, notes: record.notes })
-          .eq("id", (existing as any).id)
+          .eq("id", existing.id)
           .select()
           .single();
 
         if (error) {
           if (isTableNotFound(error)) {
-            console.warn("Attendance table not found — skipping update:", error.message);
+            log.warn("Attendance table not found — skipping update:", error.message);
             return null;
           }
           throw error;
         }
         return data as Attendance;
       } else {
-        const { data, error } = await (supabase.from("attendance") as any)
-          .insert([record])
+        const { data, error } = await supabase
+          .from("attendance")
+          .insert([record] as any)
           .select()
           .single();
 
         if (error) {
           if (isTableNotFound(error)) {
-            console.warn("Attendance table not found — skipping insert:", error.message);
+            log.warn("Attendance table not found — skipping insert:", error.message);
             return null;
           }
           throw error;
@@ -75,7 +80,7 @@ export const attendanceService = {
       }
     } catch (err: any) {
       if (isTableNotFound(err)) {
-        console.warn("Attendance table not found:", err.message);
+        log.warn("Attendance table not found:", err.message);
         return null;
       }
       throw err;
@@ -92,8 +97,8 @@ export const attendanceService = {
     }
   ): Promise<AttendanceWithProfile[]> {
     try {
-      let query = (supabase
-        .from("attendance") as any)
+      let query = supabase
+        .from("attendance")
         .select("*, profiles:student_id(*)")
         .order("session_date", { ascending: false });
 
@@ -113,7 +118,7 @@ export const attendanceService = {
       const { data, error } = await query;
       if (error) {
         if (isTableNotFound(error)) {
-          console.warn("Attendance table not found — returning empty list:", error.message);
+          log.warn("Attendance table not found — returning empty list:", error.message);
           return [];
         }
         throw error;
@@ -121,7 +126,7 @@ export const attendanceService = {
       return (data ?? []) as AttendanceWithProfile[];
     } catch (err: any) {
       if (isTableNotFound(err)) {
-        console.warn("Attendance table not found:", err.message);
+        log.warn("Attendance table not found:", err.message);
         return [];
       }
       throw err;
@@ -133,7 +138,7 @@ export const attendanceService = {
     studentId?: string
   ) {
     try {
-      let query = (supabase.from("attendance") as any).select("status");
+      let query = supabase.from("attendance").select("status");
 
       if (studentId) {
         query = query.eq("student_id", studentId);
@@ -142,7 +147,7 @@ export const attendanceService = {
       const { data, error } = await query;
       if (error) {
         if (isTableNotFound(error)) {
-          console.warn("Attendance table not found — returning empty stats:", error.message);
+          log.warn("Attendance table not found — returning empty stats:", error.message);
           return { ...EMPTY_STATS };
         }
         throw error;
@@ -151,7 +156,7 @@ export const attendanceService = {
       if (!data || data.length === 0) return { ...EMPTY_STATS };
 
       const stats = { ...EMPTY_STATS };
-      data.forEach((row: any) => {
+      data.forEach((row: { status: AttendanceStatus }) => {
         stats.total++;
         if (row.status === "Present") stats.present++;
         else if (row.status === "Absent") stats.absent++;
@@ -166,7 +171,7 @@ export const attendanceService = {
       return stats;
     } catch (err: any) {
       if (isTableNotFound(err)) {
-        console.warn("Attendance table not found:", err.message);
+        log.warn("Attendance table not found:", err.message);
         return { ...EMPTY_STATS };
       }
       throw err;

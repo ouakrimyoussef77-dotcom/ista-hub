@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { profilesService } from "@/services/profilesService";
 import DashboardShell from "@/components/layout/DashboardShell";
 import UsersClient from "./UsersClient";
 import { redirect } from "next/navigation";
+
+export const metadata: Metadata = {
+  title: "Utilisateurs",
+  description: "Gestion des utilisateurs : stagiaires, formateurs et administrateurs.",
+};
 
 export default async function UsersPage() {
   const supabase = await createClient();

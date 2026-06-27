@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3A5F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="640" cy="280" r="100" fill="rgba(14,165,233,0.12)"/>
+  <text x="640" y="310" font-family="system-ui, -apple-system, sans-serif" font-size="80" font-weight="800" fill="white" text-anchor="middle" dominant-baseline="central">ISTA Hub</text>
+  <text x="640" y="380" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="400" fill="#94A3B8" text-anchor="middle" dominant-baseline="central">Plateforme de gestion académique</text>
+  <text x="640" y="430" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#38BDF8" text-anchor="middle" dominant-baseline="central">ISTA Kasba Tadla • OFPPT</text>
+</svg>

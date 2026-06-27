@@ -1,0 +1,21 @@
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface PageLoadingProps {
+  label?: string;
+  className?: string;
+}
+
+export function PageLoading({ label = "Chargement...", className }: PageLoadingProps) {
+  return (
+    <div className={cn("flex items-center justify-center min-h-[60vh]", className)}>
+      <div className="flex flex-col items-center gap-4 text-text-muted">
+        <div className="relative">
+          <div className="absolute inset-0 rounded-full bg-primary/10 animate-ping" style={{ animationDuration: "2s" }} />
+          <Loader2 className="w-8 h-8 animate-spin relative" />
+        </div>
+        <p className="text-sm font-medium">{label}</p>
+      </div>
+    </div>
+  );
+}

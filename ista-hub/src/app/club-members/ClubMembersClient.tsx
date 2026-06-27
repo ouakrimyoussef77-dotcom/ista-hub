@@ -8,14 +8,16 @@ import { Club } from "@/services/clubsService";
 import {
   Compass,
   Trash2,
+  UserCheck,
+  Users,
   Calendar,
   Loader2,
   GraduationCap,
   Building,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
 import { PageHeader } from "@/components/ui/page-header";
 
 interface ClubMembersClientProps {
@@ -69,7 +71,11 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
     }
   };
 
-  const isAdmin = profile?.role === "admin";
+  const isLeader = selectedClubId !== "" && clubs.find(
+    (c) => c.id === Number(selectedClubId)
+  )?.created_by === profile?.id;
+
+  const canManage = profile?.role === "admin" || (profile?.role === "club_leader" && isLeader);
 
   return (
     <div className="space-y-6">
@@ -103,10 +109,7 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
       </div>
 
       {/* Grid List */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+      <div
         className="bg-surface/90 border border-border rounded-[24px] overflow-hidden shadow-sm backdrop-blur-md"
       >
         <div className="overflow-x-auto w-full">
@@ -116,13 +119,9 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
               <p className="text-xs font-semibold">Chargement des membres...</p>
             </div>
           ) : selectedClubId === "" ? (
-            <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
-              Veuillez sélectionner un club pour charger les membres.
-            </div>
+            <EmptyState icon={<Users />} title="Sélectionnez un club" description="Veuillez sélectionner un club pour charger les membres." compact />
           ) : members.length === 0 ? (
-            <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
-              Aucun membre inscrit dans ce club pour le moment.
-            </div>
+            <EmptyState icon={<UserCheck />} title="Aucun membre" description="Aucun membre inscrit dans ce club pour le moment." compact />
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
@@ -131,7 +130,7 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
                   <th className="py-4 px-6">Centre & Ville</th>
                   <th className="py-4 px-6">Filière / Rôle</th>
                   <th className="py-4 px-6">Date d&apos;inscription</th>
-                  {isAdmin && <th className="py-4 px-6 text-right">Actions</th>}
+                  {canManage && <th className="py-4 px-6 text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-xs">
@@ -177,7 +176,7 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
                           {new Date(m.joined_at).toLocaleDateString("fr-FR")}
                         </span>
                       </td>
-                      {isAdmin && (
+                      {canManage && (
                         <td className="py-4 px-6 text-right">
                           <Button
                             variant="outline"
@@ -196,7 +195,7 @@ export default function ClubMembersClient({ initialClubs }: ClubMembersClientPro
             </table>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

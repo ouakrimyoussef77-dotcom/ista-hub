@@ -33,12 +33,9 @@ export const clubsService = {
   },
 
   async create(supabase: SupabaseClient<Database>, club: ClubInsert) {
-    const { data, error } = await (supabase.from("clubs") as unknown as {
-      insert: (values: ClubInsert) => {
-        select: () => { single: () => Promise<{ data: Club | null; error: unknown }> };
-      };
-    })
-      .insert(club)
+    const { data, error } = await supabase
+      .from("clubs")
+      .insert(club as any)
       .select()
       .single();
 
@@ -47,13 +44,7 @@ export const clubsService = {
   },
 
   async update(supabase: SupabaseClient<Database>, id: number, club: ClubUpdate) {
-    const { data, error } = await (supabase.from("clubs") as unknown as {
-      update: (values: ClubUpdate) => {
-        eq: (column: "id", value: number) => {
-          select: () => { single: () => Promise<{ data: Club | null; error: unknown }> };
-        };
-      };
-    })
+    const { data, error } = await (supabase.from("clubs") as any)
       .update(club)
       .eq("id", id)
       .select()

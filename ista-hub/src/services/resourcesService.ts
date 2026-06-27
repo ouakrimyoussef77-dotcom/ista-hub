@@ -47,19 +47,14 @@ export const resourcesService = {
   },
 
   async create(supabase: SupabaseClient<Database>, resource: ResourceInsert) {
-    const res = await (supabase.from("resources") as unknown as {
-      insert: (values: ResourceInsert[]) => {
-        select: () => {
-          single: () => Promise<{ data: Resource | null; error: unknown }>;
-        };
-      };
-    })
-      .insert([resource])
+    const { data, error } = await supabase
+      .from("resources")
+      .insert([resource] as any)
       .select()
       .single();
 
-    if (res.error) throw res.error;
-    return res.data;
+    if (error) throw error;
+    return data;
   },
 
   async update(
@@ -67,22 +62,14 @@ export const resourcesService = {
     id: number,
     resource: ResourceUpdate
   ) {
-    const res = await (supabase.from("resources") as unknown as {
-      update: (values: ResourceUpdate) => {
-        eq: (column: "id", value: number) => {
-          select: () => {
-            single: () => Promise<{ data: Resource | null; error: unknown }>;
-          };
-        };
-      };
-    })
+    const { data, error } = await (supabase.from("resources") as any)
       .update(resource)
       .eq("id", id)
       .select()
       .single();
 
-    if (res.error) throw res.error;
-    return res.data;
+    if (error) throw error;
+    return data;
   },
 
   async delete(supabase: SupabaseClient<Database>, id: number) {

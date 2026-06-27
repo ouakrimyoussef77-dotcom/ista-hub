@@ -24,8 +24,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { motion } from "framer-motion";
 import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface ResourcesClientProps {
   initialResources: ResourceWithProfile[];
@@ -159,10 +159,7 @@ export default function ResourcesClient({ initialResources }: ResourcesClientPro
       </div>
 
       {/* Table list */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+      <div
         className="bg-surface/90 border border-border rounded-[24px] overflow-hidden shadow-sm backdrop-blur-md"
       >
         <div className="overflow-x-auto w-full">
@@ -172,9 +169,11 @@ export default function ResourcesClient({ initialResources }: ResourcesClientPro
               <p className="text-xs font-semibold select-none">Chargement...</p>
             </div>
           ) : resources.length === 0 ? (
-            <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
-              Aucune ressource disponible.
-            </div>
+            <EmptyState
+              icon={<FileText size={20} />}
+              title="Aucune ressource disponible"
+              description="La médiathèque est vide pour l'instant. Ajoutez des documents pour les partager."
+            />
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
@@ -237,7 +236,7 @@ export default function ResourcesClient({ initialResources }: ResourcesClientPro
             </table>
           )}
         </div>
-      </motion.div>
+      </div>
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

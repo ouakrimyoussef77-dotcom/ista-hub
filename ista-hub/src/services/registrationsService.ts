@@ -55,19 +55,14 @@ export const registrationsService = {
     supabase: SupabaseClient<Database>,
     registration: RegistrationInsert
   ) {
-    const res = await (supabase.from("registrations") as unknown as {
-      insert: (values: RegistrationInsert[]) => {
-        select: () => {
-          single: () => Promise<{ data: Registration | null; error: unknown }>;
-        };
-      };
-    })
-      .insert([registration])
+    const { data, error } = await supabase
+      .from("registrations")
+      .insert([registration] as any)
       .select()
       .single();
 
-    if (res.error) throw res.error;
-    return res.data;
+    if (error) throw error;
+    return data;
   },
 
   async updateStatus(
@@ -75,22 +70,14 @@ export const registrationsService = {
     id: number,
     status: string
   ) {
-    const res = await (supabase.from("registrations") as unknown as {
-      update: (values: { status: string }) => {
-        eq: (column: "id", value: number) => {
-          select: () => {
-            single: () => Promise<{ data: Registration | null; error: unknown }>;
-          };
-        };
-      };
-    })
+    const { data, error } = await (supabase.from("registrations") as any)
       .update({ status })
       .eq("id", id)
       .select()
       .single();
 
-    if (res.error) throw res.error;
-    return res.data;
+    if (error) throw error;
+    return data;
   },
 
   async delete(supabase: SupabaseClient<Database>, id: number) {

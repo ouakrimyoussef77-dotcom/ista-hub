@@ -43,13 +43,14 @@ export const schedulesService = {
   },
 
   async create(supabase: SupabaseClient<Database>, schedule: ScheduleInsert): Promise<Schedule> {
-    const { data, error } = await (supabase.from("schedules") as any)
-      .insert([schedule])
+    const { data, error } = await supabase
+      .from("schedules")
+      .insert([schedule] as any)
       .select()
       .single();
 
     if (error) throw error;
-    return data as Schedule;
+    return data!;
   },
 
   async update(supabase: SupabaseClient<Database>, id: string, schedule: ScheduleUpdate): Promise<Schedule> {

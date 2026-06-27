@@ -11,7 +11,7 @@ export interface Database {
           specialization: string | null;
           bio: string | null;
           avatar_url: string | null;
-          role: string; // admin, trainer, student
+          role: string; // admin, trainer, student, club_leader
           created_at: string;
           department: string | null;
         };
@@ -49,6 +49,7 @@ export interface Database {
           description: string | null;
           logo_url: string | null;
           created_at: string;
+          created_by: string | null;
         };
         Insert: {
           id?: number;
@@ -56,6 +57,7 @@ export interface Database {
           description?: string | null;
           logo_url?: string | null;
           created_at?: string;
+          created_by?: string | null;
         };
         Update: {
           id?: number;
@@ -63,6 +65,7 @@ export interface Database {
           description?: string | null;
           logo_url?: string | null;
           created_at?: string;
+          created_by?: string | null;
         };
       };
       club_members: {
@@ -339,6 +342,238 @@ export interface Database {
           remark?: string | null;
           created_at?: string;
           updated_at?: string;
+        };
+      };
+      conversations: {
+        Row: {
+          id: string;
+          title: string | null;
+          is_group: boolean;
+          club_id: number | null;
+          created_by: string;
+          created_at: string;
+          updated_at: string;
+          last_message_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          title?: string | null;
+          is_group?: boolean;
+          club_id?: number | null;
+          created_by: string;
+          created_at?: string;
+          updated_at?: string;
+          last_message_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          title?: string | null;
+          is_group?: boolean;
+          club_id?: number | null;
+          created_by?: string;
+          created_at?: string;
+          updated_at?: string;
+          last_message_at?: string | null;
+        };
+      };
+      conversation_members: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          user_id: string;
+          joined_at: string;
+          last_read_at: string;
+          is_admin: boolean;
+        };
+        Insert: {
+          id?: string;
+          conversation_id: string;
+          user_id: string;
+          joined_at?: string;
+          last_read_at?: string;
+          is_admin?: boolean;
+        };
+        Update: {
+          id?: string;
+          conversation_id?: string;
+          user_id?: string;
+          joined_at?: string;
+          last_read_at?: string;
+          is_admin?: boolean;
+        };
+      };
+      messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          sender_id: string;
+          content: string;
+          reply_to: string | null;
+          created_at: string;
+          edited_at: string | null;
+          is_deleted: boolean;
+        };
+        Insert: {
+          id?: string;
+          conversation_id: string;
+          sender_id: string;
+          content: string;
+          reply_to?: string | null;
+          created_at?: string;
+          edited_at?: string | null;
+          is_deleted?: boolean;
+        };
+        Update: {
+          id?: string;
+          conversation_id?: string;
+          sender_id?: string;
+          content?: string;
+          reply_to?: string | null;
+          created_at?: string;
+          edited_at?: string | null;
+          is_deleted?: boolean;
+        };
+      };
+      message_reads: {
+        Row: {
+          id: string;
+          message_id: string;
+          user_id: string;
+          read_at: string;
+        };
+        Insert: {
+          id?: string;
+          message_id: string;
+          user_id: string;
+          read_at?: string;
+        };
+        Update: {
+          id?: string;
+          message_id?: string;
+          user_id?: string;
+          read_at?: string;
+        };
+      };
+      attachments: {
+        Row: {
+          id: string;
+          message_id: string;
+          file_name: string;
+          file_size: number;
+          file_type: string;
+          file_url: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          message_id: string;
+          file_name: string;
+          file_size: number;
+          file_type: string;
+          file_url: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          message_id?: string;
+          file_name?: string;
+          file_size?: number;
+          file_type?: string;
+          file_url?: string;
+          created_at?: string;
+        };
+      };
+      ai_conversations: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          created_at: string;
+          updated_at: string;
+          is_archived: boolean;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title?: string;
+          created_at?: string;
+          updated_at?: string;
+          is_archived?: boolean;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          title?: string;
+          created_at?: string;
+          updated_at?: string;
+          is_archived?: boolean;
+        };
+      };
+      ai_messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          role: string;
+          content: string;
+          tool_calls: unknown;
+          tool_call_id: string | null;
+          token_count: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          conversation_id: string;
+          role: string;
+          content: string;
+          tool_calls?: unknown;
+          tool_call_id?: string | null;
+          token_count?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          conversation_id?: string;
+          role?: string;
+          content?: string;
+          tool_calls?: unknown;
+          tool_call_id?: string | null;
+          token_count?: number;
+          created_at?: string;
+        };
+      };
+      ai_usage_logs: {
+        Row: {
+          id: string;
+          user_id: string;
+          conversation_id: string | null;
+          model: string;
+          prompt_tokens: number;
+          completion_tokens: number;
+          total_tokens: number;
+          duration_ms: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          conversation_id?: string | null;
+          model?: string;
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          total_tokens?: number;
+          duration_ms?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          conversation_id?: string | null;
+          model?: string;
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          total_tokens?: number;
+          duration_ms?: number;
+          created_at?: string;
         };
       };
     };

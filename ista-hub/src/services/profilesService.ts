@@ -74,13 +74,11 @@ export const profilesService = {
   },
 
   async create(supabase: SupabaseClient<Database>, profile: ProfileInsert) {
-    const { data, error } = await (supabase.from("profiles") as unknown as {
-      insert: (values: ProfileInsert) => {
-        select: () => {
-          single: () => Promise<{ data: Profile | null; error: null }>;
-        };
-      };
-    }).insert(profile).select().single();
+    const { data, error } = await supabase
+      .from("profiles")
+      .insert(profile as any)
+      .select()
+      .single();
 
     if (error) throw error;
     return data;
@@ -95,15 +93,11 @@ export const profilesService = {
   },
 
   async update(supabase: SupabaseClient<Database>, id: string, profile: ProfileUpdate) {
-    const { data, error } = await (supabase.from("profiles") as unknown as {
-      update: (values: ProfileUpdate) => {
-        eq: (column: "id", value: string) => {
-          select: () => {
-          single: () => Promise<{ data: Profile | null; error: unknown }>;
-          };
-        };
-      };
-    }).update(profile).eq("id", id).select().single();
+    const { data, error } = await (supabase.from("profiles") as any)
+      .update(profile)
+      .eq("id", id)
+      .select()
+      .single();
 
     if (error) throw error;
     return data;

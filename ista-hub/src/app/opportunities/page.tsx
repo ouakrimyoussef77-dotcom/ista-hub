@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { opportunitiesService } from "@/services/opportunitiesService";
 import DashboardShell from "@/components/layout/DashboardShell";
 import OpportunitiesClient from "./OpportunitiesClient";
+
+export const metadata: Metadata = {
+  title: "Opportunités",
+  description: "Stages, emplois et bourses disponibles pour les stagiaires de l'ISTA Kasba Tadla.",
+};
 
 export default async function OpportunitiesPage() {
   const supabase = await createClient();

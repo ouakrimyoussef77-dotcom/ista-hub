@@ -4,12 +4,12 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { createClient } from "@/lib/supabase/client";
 import { registrationsService, RegistrationWithDetails } from "@/services/registrationsService";
-import { CheckCircle, XCircle, Clock, Loader2, Calendar, Tag } from "lucide-react";
+import { CheckCircle, XCircle, Clock, ClipboardList, Loader2, Calendar, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { PageHeader } from "@/components/ui/page-header";
 
 interface RegistrationsClientProps {
@@ -81,10 +81,7 @@ const handleUpdateStatus = async (id: number, status: "approved" | "rejected") =
       </div>
 
       {/* Grid List */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+      <div
         className="bg-surface/90 border border-border rounded-[24px] overflow-hidden shadow-sm backdrop-blur-md"
       >
         <div className="overflow-x-auto w-full">
@@ -94,9 +91,7 @@ const handleUpdateStatus = async (id: number, status: "approved" | "rejected") =
               <p className="text-xs font-semibold select-none">Chargement...</p>
             </div>
           ) : registrations.length === 0 ? (
-            <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
-              Aucune inscription trouvée.
-            </div>
+            <EmptyState icon={<ClipboardList />} title="Aucune inscription" description="Aucune inscription trouvée." compact />
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
@@ -186,7 +181,7 @@ const handleUpdateStatus = async (id: number, status: "approved" | "rejected") =
             </table>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

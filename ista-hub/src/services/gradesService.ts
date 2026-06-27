@@ -35,13 +35,14 @@ export const gradesService = {
   },
 
   async create(supabase: SupabaseClient<Database>, grade: GradeInsert): Promise<Grade> {
-    const { data, error } = await (supabase.from("grades") as any)
-      .insert([grade])
+    const { data, error } = await supabase
+      .from("grades")
+      .insert([grade] as any)
       .select()
       .single();
 
     if (error) throw error;
-    return data as Grade;
+    return data!;
   },
 
   async update(supabase: SupabaseClient<Database>, id: string, grade: GradeUpdate): Promise<Grade> {

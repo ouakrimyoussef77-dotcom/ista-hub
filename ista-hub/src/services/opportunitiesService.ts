@@ -50,19 +50,14 @@ export const opportunitiesService = {
   },
 
   async create(supabase: SupabaseClient<Database>, opportunity: OpportunityInsert) {
-    const res = await (supabase.from("opportunities") as unknown as {
-      insert: (values: OpportunityInsert[]) => {
-        select: () => {
-          single: () => Promise<{ data: Opportunity | null; error: unknown }>;
-        };
-      };
-    })
-      .insert([opportunity])
+    const { data, error } = await supabase
+      .from("opportunities")
+      .insert([opportunity] as any)
       .select()
       .single();
 
-    if (res.error) throw res.error;
-    return res.data;
+    if (error) throw error;
+    return data;
   },
 
   async update(
@@ -70,22 +65,14 @@ export const opportunitiesService = {
     id: number,
     opportunity: OpportunityUpdate
   ) {
-    const res = await (supabase.from("opportunities") as unknown as {
-      update: (values: OpportunityUpdate) => {
-        eq: (column: "id", value: number) => {
-          select: () => {
-            single: () => Promise<{ data: Opportunity | null; error: unknown }>;
-          };
-        };
-      };
-    })
+    const { data, error } = await (supabase.from("opportunities") as any)
       .update(opportunity)
       .eq("id", id)
       .select()
       .single();
 
-    if (res.error) throw res.error;
-    return res.data;
+    if (error) throw error;
+    return data;
   },
 
   async delete(supabase: SupabaseClient<Database>, id: number) {

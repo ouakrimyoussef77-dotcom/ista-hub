@@ -1,7 +1,4 @@
-"use client";
-
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 
 interface StatCardProps {
   label: string;
@@ -29,41 +26,34 @@ export function StatCard({
   color = "primary",
 }: StatCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
       className={cn(
-        "surface-card p-5 flex flex-col justify-between group hover:-translate-y-0.5 transition-all duration-200",
+        "surface-card p-5 flex flex-col justify-between group",
         className
       )}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-text-secondary">
           {label}
         </span>
-        <div className={cn("w-9 h-9 rounded-xl border bg-gradient-to-br flex items-center justify-center", colorMap[color])}>
+        <div className={cn("w-9 h-9 rounded-xl border bg-gradient-to-br flex items-center justify-center shrink-0", colorMap[color])}>
           {icon}
         </div>
       </div>
-      <div className="mt-3">
-        <p className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+      <div>
+        <p className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight leading-none">
           {value}
         </p>
         {trend && (
-          <div className="flex items-center gap-1 mt-1">
-            <span
-              className={cn(
-                "text-xs font-medium",
-                trend.positive ? "text-success" : "text-danger"
-              )}
-            >
-              {trend.positive ? "+" : ""}
-              {trend.value}%
+          <div className="flex items-center gap-1.5 mt-2">
+            <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold", trend.positive ? "text-success" : "text-danger")}>
+              <span className="text-[10px]">{trend.positive ? "▲" : "▼"}</span>
+              {trend.positive ? "+" : ""}{trend.value}%
             </span>
-            <span className="text-xs text-text-muted">vs mois dernier</span>
+            <span className="text-[11px] text-text-muted">vs mois dernier</span>
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

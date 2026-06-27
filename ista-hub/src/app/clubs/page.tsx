@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { clubsService } from "@/services/clubsService";
 import { clubMembersService } from "@/services/clubMembersService";
 import DashboardShell from "@/components/layout/DashboardShell";
 import ClubsClient from "./ClubsClient";
+
+export const metadata: Metadata = {
+  title: "Clubs",
+  description: "Découvrez et rejoignez les clubs de l'ISTA Kasba Tadla.",
+};
 
 export default async function ClubsPage() {
   const supabase = await createClient();

@@ -7,6 +7,7 @@ interface EmptyStateProps {
   description?: string;
   action?: React.ReactNode;
   className?: string;
+  compact?: boolean;
 }
 
 export function EmptyState({
@@ -15,24 +16,29 @@ export function EmptyState({
   description,
   action,
   className,
+  compact,
 }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center py-16 text-center",
+        "flex flex-col items-center justify-center text-center",
+        compact ? "py-8" : "py-20",
         className
       )}
     >
-      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center mb-4 text-primary/60">
-        {icon || <Inbox size={24} />}
+      <div className={cn(
+        "rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center text-primary/50 mb-4",
+        compact ? "w-10 h-10" : "w-14 h-14"
+      )}>
+        {icon || <Inbox size={compact ? 20 : 28} />}
       </div>
-      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+      <h3 className={cn("font-semibold text-foreground", compact ? "text-sm" : "text-base")}>{title}</h3>
       {description && (
-        <p className="text-sm text-text-secondary mt-1 max-w-sm">
+        <p className={cn("text-text-secondary mt-1 max-w-sm", compact ? "text-xs" : "text-sm")}>
           {description}
         </p>
       )}
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

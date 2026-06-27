@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+
 
 interface AccordionItem {
   question: string;
@@ -41,21 +41,15 @@ export function Accordion({ items, className }: AccordionProps) {
               )}
             />
           </button>
-          <AnimatePresence>
-            {openIndex === i && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <p className="px-5 pb-5 text-sm text-text-secondary leading-relaxed">
-                  {item.answer}
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <div
+            className={`overflow-hidden transition-all duration-200 ${
+              openIndex === i ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+            }`}
+          >
+            <p className="px-5 pb-5 text-sm text-text-secondary leading-relaxed">
+              {item.answer}
+            </p>
+          </div>
         </div>
       ))}
     </div>

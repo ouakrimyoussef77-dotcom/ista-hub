@@ -10,6 +10,8 @@ import {
   Compass,
   UserCheck,
   Calendar,
+  CalendarDays,
+  BarChart3,
   Bell,
   Briefcase,
   FileText,
@@ -23,9 +25,11 @@ import {
   Menu,
   X,
   GraduationCap,
+  MessageSquare,
+  Bot,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -44,6 +48,7 @@ export default function Sidebar() {
       title: "Principal",
       items: [
         { name: "Tableau de Bord", href: "/dashboard", icon: LayoutDashboard, roles: ["admin", "trainer", "student"] },
+        { name: "Assistant IA", href: "/assistant", icon: Bot, roles: ["admin", "trainer", "student"] },
       ],
     },
     {
@@ -56,6 +61,7 @@ export default function Sidebar() {
         { name: "Présences", href: "/attendance", icon: ClipboardList, roles: ["admin", "trainer", "student"] },
         { name: "Inscriptions", href: "/registrations", icon: FileText, roles: ["admin", "trainer"] },
         { name: "Emploi du Temps", href: "/schedules", icon: Calendar, roles: ["admin", "trainer", "student"] },
+        { name: "Calendrier", href: "/calendar", icon: CalendarDays, roles: ["admin", "trainer", "student"] },
         { name: "Notes", href: "/grades", icon: GraduationCap, roles: ["admin", "trainer", "student"] },
       ],
     },
@@ -65,12 +71,14 @@ export default function Sidebar() {
         { name: "Opportunités", href: "/opportunities", icon: Briefcase, roles: ["admin", "trainer", "student"] },
         { name: "Médiathèque", href: "/resources", icon: BookOpen, roles: ["admin", "trainer", "student"] },
         { name: "Notifications", href: "/notifications", icon: Bell, roles: ["admin", "trainer", "student"] },
+        { name: "Messagerie", href: "/messages", icon: MessageSquare, roles: ["admin", "trainer", "student"] },
       ],
     },
     {
       title: "Administration",
       items: [
         { name: "Utilisateurs", href: "/users", icon: Users, roles: ["admin"] },
+        { name: "Insights", href: "/insights", icon: BarChart3, roles: ["admin"] },
         { name: "Paramètres", href: "/settings", icon: Settings, roles: ["admin"] },
       ],
     },
@@ -87,14 +95,9 @@ export default function Sidebar() {
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           {!isCollapsed && (
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="font-extrabold text-white tracking-wide"
-            >
+            <span className="font-extrabold text-white tracking-wide">
               ISTA Hub
-            </motion.span>
+            </span>
           )}
         </Link>
         <button
@@ -106,7 +109,7 @@ export default function Sidebar() {
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin" aria-label="Navigation latérale">
         {menuGroups.map((group, groupIdx) => {
           const filteredItems = group.items.filter((item) =>
             item.roles.includes(role)
@@ -128,11 +131,8 @@ export default function Sidebar() {
                   const Icon = item.icon;
 
                   return (
-                    <motion.li
+                    <li
                       key={itemIdx}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: itemIdx * 0.03 }}
                     >
                       <Link
                         href={item.href}
@@ -145,8 +145,7 @@ export default function Sidebar() {
                       >
                         {isActive && (
                           <>
-                            <motion.div
-                              layoutId="sidebar-active"
+                            <div
                               className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-primary rounded-r-full"
                             />
                             <div className="absolute inset-0 bg-gradient-to-r from-primary/[0.03] to-transparent pointer-events-none" />
@@ -172,7 +171,7 @@ export default function Sidebar() {
                           </div>
                         )}
                       </Link>
-                    </motion.li>
+                    </li>
                   );
                 })}
               </ul>
@@ -221,43 +220,35 @@ export default function Sidebar() {
       {/* Mobile toggle */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-surface border border-border shadow-sm text-foreground"
+        className="lg:hidden fixed top-2 left-2 z-50 p-2 rounded-lg bg-surface border border-border shadow-sm text-foreground hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         aria-label="Ouvrir le menu"
       >
-        <Menu size={20} />
+        <Menu size={18} />
       </button>
 
       {/* Mobile drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-            />
-            <motion.aside
-              initial={{ x: -300 }}
-              animate={{ x: 0 }}
-              exit={{ x: -300 }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed left-0 top-0 bottom-0 w-[280px] bg-sidebar z-50 lg:hidden flex flex-col"
-            >
-              <div className="flex items-center justify-end p-3">
-                <button
-                  onClick={() => setMobileOpen(false)}
-                  className="p-2 text-sidebar-muted hover:text-sidebar-text cursor-pointer"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              {sidebarContent}
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {mobileOpen && (
+        <>
+          <div
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          />
+          <aside
+            className="fixed left-0 top-0 bottom-0 w-[280px] bg-sidebar z-50 lg:hidden flex flex-col"
+          >
+            <div className="flex items-center justify-end p-3">
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="p-2 text-sidebar-muted hover:text-sidebar-text cursor-pointer"
+                aria-label="Fermer le menu"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            {sidebarContent}
+          </aside>
+        </>
+      )}
 
       {/* Desktop sidebar */}
       <aside

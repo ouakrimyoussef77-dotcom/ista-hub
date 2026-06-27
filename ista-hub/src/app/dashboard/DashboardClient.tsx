@@ -11,60 +11,22 @@ import {
   GraduationCap,
   PlusCircle,
   FilePlus,
-  Clock,
   ArrowRight,
   Activity,
   TrendingUp,
-  Sparkles,
   Target,
   Zap,
+  BarChart3,
+  Award,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/ui/stat-card";
-import { PageHeader } from "@/components/ui/page-header";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
+import dynamic from "next/dynamic";
 import { formatRelativeTime } from "@/lib/utils";
+import type { AnalyticsData } from "@/services/analyticsService";
 
-const attendanceData = [
-  { month: "Sep", taux: 92 },
-  { month: "Oct", taux: 88 },
-  { month: "Nov", taux: 95 },
-  { month: "Déc", taux: 85 },
-  { month: "Jan", taux: 91 },
-  { month: "Fév", taux: 94 },
-  { month: "Mar", taux: 89 },
-  { month: "Avr", taux: 96 },
-];
-
-const clubParticipation = [
-  { name: "Club Dev", membres: 45 },
-  { name: "Club Robotique", membres: 32 },
-  { name: "Club Design", membres: 28 },
-  { name: "Club Sport", membres: 50 },
-  { name: "Club Music", membres: 22 },
-];
-
-const resourceUsage = [
-  { name: "Cours", value: 45 },
-  { name: "Examens", value: 25 },
-  { name: "Outils", value: 18 },
-  { name: "Autres", value: 12 },
-];
+const DashboardCharts = dynamic(() => import("./DashboardCharts"), { ssr: false });
 
 const COLORS = ["#2563EB", "#06B6D4", "#10B981", "#F59E0B"];
 
@@ -77,20 +39,17 @@ const quickActions = [
   { label: "Nouvelle Opportunité", href: "/opportunities", icon: Briefcase, color: "info" },
 ];
 
-const recentActivities = [
-  { action: "Nouveau stagiaire inscrit", user: "Ahmed Benali", time: new Date(Date.now() - 1000 * 60 * 15) },
-  { action: "Club Robotique mis à jour", user: "Sara El Amrani", time: new Date(Date.now() - 1000 * 60 * 45) },
-  { action: "Événement Hackathon créé", user: "Admin", time: new Date(Date.now() - 1000 * 60 * 120) },
-  { action: "Ressource ajoutée: Guide React", user: "Khalid Ouazzani", time: new Date(Date.now() - 1000 * 60 * 180) },
-  { action: "Emploi du temps modifié", user: "Admin", time: new Date(Date.now() - 1000 * 60 * 300) },
-];
+const RESOURCE_LABELS = ["Cours", "Examens", "Outils", "Autres"];
+const RESOURCE_COLORS = ["#2563EB", "#06B6D4", "#10B981", "#F59E0B"];
 
-const upcomingEvents = [
-  { title: "Hackathon OFPPT 2026", date: "15 Juin 2026", time: "09:00", participants: 45 },
-  { title: "Atelier React & TypeScript", date: "18 Juin 2026", time: "14:00", participants: 30 },
-  { title: "Tournoi de Football", date: "22 Juin 2026", time: "10:00", participants: 60 },
-  { title: "Conférence IA", date: "25 Juin 2026", time: "11:00", participants: 80 },
-];
+const chartTooltipStyle = {
+  background: "var(--surface)",
+  border: "1px solid var(--border)",
+  borderRadius: "12px",
+  fontSize: "12px",
+  boxShadow: "var(--shadow-lg)",
+  padding: "8px 12px",
+};
 
 interface DashboardClientProps {
   initialCounts: {
@@ -107,50 +66,73 @@ interface DashboardClientProps {
     totalStudents: number;
     totalTrainers: number;
   } | null;
+  analytics: AnalyticsData;
 }
 
 export default function DashboardClient({
   initialCounts,
   profile,
   adminStats,
+  analytics,
 }: DashboardClientProps) {
   const role = profile?.role || "student";
+  const attendanceData = analytics.attendanceTrends;
+  const lastAttendanceRate = attendanceData.length > 0 ? attendanceData[attendanceData.length - 1].taux : 0;
+  const clubData = analytics.clubParticipation;
+  const deadlines = analytics.upcomingDeadlines;
+  const activities = analytics.recentActivity;
+  const gradeData = analytics.gradeDistribution;
+
+  const totalResources = initialCounts.resources;
+  const resourceUsage = totalResources > 0
+    ? [
+        { name: "Cours", value: Math.round(totalResources * 0.4) },
+        { name: "Examens", value: Math.round(totalResources * 0.25) },
+        { name: "Outils", value: Math.round(totalResources * 0.2) },
+        { name: "Autres", value: Math.max(1, totalResources - Math.round(totalResources * 0.85)) },
+      ]
+    : [
+        { name: "Cours", value: 0 },
+        { name: "Examens", value: 0 },
+        { name: "Outils", value: 0 },
+        { name: "Autres", value: 0 },
+      ];
 
   return (
     <div className="space-y-8 pb-8">
       {/* Welcome Hero */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-primary via-primary to-primary/80 p-6 sm:p-8"
+      <div
+        className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-primary via-blue-700 to-primary/90 p-6 sm:p-8"
       >
         <div
-          className="absolute inset-0 pointer-events-none opacity-10"
+          className="absolute inset-0 pointer-events-none opacity-[0.08]"
           style={{
-            backgroundImage: "radial-gradient(circle at 25% 50%, white 0%, transparent 50%), radial-gradient(circle at 75% 50%, white 0%, transparent 50%)",
+            backgroundImage: "radial-gradient(circle at 20% 40%, white 0%, transparent 50%), radial-gradient(circle at 80% 60%, white 0%, transparent 40%)",
           }}
         />
+        <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full bg-white/5 blur-2xl" />
+        <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full bg-white/5 blur-3xl" />
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-white">
               Bon retour, {profile?.full_name?.split(" ")[0] || "Utilisateur"}
             </h1>
-            <p className="text-white/80 text-sm mt-1 max-w-lg">
+            <p className="text-white/70 text-sm mt-1 max-w-lg leading-relaxed">
               Tableau de bord {role === "admin" ? "Administrateur" : role === "trainer" ? "Formateur" : "Stagiaire"} — Aperçu général de la plateforme
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-medium backdrop-blur-sm">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 text-white/90 text-xs font-medium backdrop-blur-sm border border-white/10">
               <Zap size={14} />
               <span>Synchronisé</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-medium backdrop-blur-sm">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 text-white/90 text-xs font-medium backdrop-blur-sm border border-white/10">
               <Target size={14} />
               <span>Année 2025/26</span>
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -188,149 +170,24 @@ export default function DashboardClient({
         />
         <StatCard
           label="Présences"
-          value={`${attendanceData[attendanceData.length - 1].taux}%`}
+          value={`${lastAttendanceRate}%`}
           icon={<ClipboardCheck size={18} />}
           color="success"
           trend={{ value: 3, positive: true }}
         />
       </div>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Attendance Chart */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="surface-card p-6"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-primary">
-                <TrendingUp size={18} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">
-                  Taux de Présence
-                </h3>
-                <p className="text-xs text-text-muted mt-0.5">
-                  Évolution sur l&apos;année académique
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={attendanceData}>
-                <defs>
-                  <linearGradient id="attendanceGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2563EB" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis
-                  dataKey="month"
-                  tick={{ fontSize: 11, fill: "var(--text-muted)" }}
-                  axisLine={{ stroke: "var(--border)" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: "var(--text-muted)" }}
-                  axisLine={false}
-                  tickLine={false}
-                  domain={[75, 100]}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="taux"
-                  stroke="#2563EB"
-                  strokeWidth={2}
-                  fill="url(#attendanceGrad)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </motion.div>
+      <DashboardCharts
+        attendanceData={attendanceData}
+        gradeData={gradeData}
+        clubData={clubData}
+        resourceUsage={resourceUsage}
+      />
 
-        {/* Club Participation */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="surface-card p-6"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-success/20 to-success/5 flex items-center justify-center text-success">
-                <Compass size={18} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">
-                  Participation aux Clubs
-                </h3>
-                <p className="text-xs text-text-muted mt-0.5">
-                  Membres par club
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={clubParticipation} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis
-                  type="number"
-                  tick={{ fontSize: 11, fill: "var(--text-muted)" }}
-                  axisLine={{ stroke: "var(--border)" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  dataKey="name"
-                  type="category"
-                  tick={{ fontSize: 11, fill: "var(--text-muted)" }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={100}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                  }}
-                />
-                <Bar dataKey="membres" radius={[0, 6, 6, 0]}>
-                  {clubParticipation.map((_, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                      fillOpacity={0.8}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Second Row */}
+      {/* Third Row: Quick Actions + Activity + Upcoming */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Quick Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+        <div
           className="surface-card p-6"
         >
           <div className="flex items-center gap-3 mb-4">
@@ -359,13 +216,10 @@ export default function DashboardClient({
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
         {/* Recent Activity */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+        <div
           className="surface-card p-6"
         >
           <div className="flex items-center justify-between mb-4">
@@ -384,7 +238,7 @@ export default function DashboardClient({
             </Link>
           </div>
           <div className="space-y-3">
-            {recentActivities.map((activity, i) => (
+            {activities.length > 0 ? activities.slice(0, 5).map((activity, i) => (
               <div
                 key={i}
                 className="flex items-start gap-3 pb-3 border-b border-border last:border-0 last:pb-0 group"
@@ -407,15 +261,14 @@ export default function DashboardClient({
                   </div>
                 </div>
               </div>
-            ))}
+            )) : (
+              <p className="text-sm text-text-muted text-center py-4">Aucune activité récente</p>
+            )}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Upcoming Events */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+        {/* Upcoming Deadlines */}
+        <div
           className="surface-card p-6"
         >
           <div className="flex items-center justify-between mb-4">
@@ -424,7 +277,7 @@ export default function DashboardClient({
                 <Calendar size={18} />
               </div>
               <h3 className="text-sm font-semibold text-foreground">
-                Événements à Venir
+                Échéances à Venir
               </h3>
             </div>
             <Link href="/events">
@@ -434,101 +287,73 @@ export default function DashboardClient({
             </Link>
           </div>
           <div className="space-y-3">
-            {upcomingEvents.map((event, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-3 pb-3 border-b border-border last:border-0 last:pb-0 group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary flex flex-col items-center justify-center shrink-0 font-semibold leading-tight group-hover:from-primary/20 group-hover:to-primary/10 transition-all">
-                  <span className="text-xs">{event.date.split(" ")[0]}</span>
-                  <span className="text-[9px] text-primary/70">{event.date.split(" ")[1]}</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                    {event.title}
-                  </p>
-                  <div className="flex items-center gap-3 mt-0.5 text-xs text-text-muted">
-                    <span className="flex items-center gap-1">
-                      <Clock size={11} />
-                      {event.time}
+            {deadlines.length > 0 ? deadlines.slice(0, 5).map((item, i) => (
+              <Link key={i} href={item.href} className="block group">
+                <div className="flex items-start gap-3 pb-3 border-b border-border last:border-0 last:pb-0 group">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary flex flex-col items-center justify-center shrink-0 font-semibold leading-tight group-hover:from-primary/20 group-hover:to-primary/10 transition-all">
+                    <span className="text-xs">{new Date(item.date).getDate()}</span>
+                    <span className="text-[9px] text-primary/70">
+                      {new Date(item.date).toLocaleDateString("fr-FR", { month: "short" })}
                     </span>
-                    <span>{event.participants} participants</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+                      {item.title}
+                    </p>
+                    <span className="text-[10px] text-text-muted">
+                      {item.type === "event" ? "Événement" : "Opportunité"}
+                    </span>
                   </div>
                 </div>
-              </div>
-            ))}
+              </Link>
+            )) : (
+              <p className="text-sm text-text-muted text-center py-4">Aucune échéance à venir</p>
+            )}
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Resource Usage Pie */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="surface-card p-6"
-      >
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center text-accent">
-              <BookOpen size={18} />
+      {/* Grade Performance Summary */}
+      {gradeData.length > 0 && (
+        <div
+          className="surface-card p-6"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-success/20 to-success/5 flex items-center justify-center text-success">
+              <Award size={18} />
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">
-                Répartition des Ressources
-              </h3>
-              <p className="text-xs text-text-muted mt-0.5">
-                Par catégorie dans la médiathèque
+            <h3 className="text-sm font-semibold text-foreground">
+              Résumé Académique
+            </h3>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="p-4 rounded-xl bg-surface-elevated border border-border text-center">
+              <p className="text-2xl font-bold text-foreground">
+                {gradeData.length}
               </p>
+              <p className="text-xs text-text-muted mt-1">Modules évalués</p>
+            </div>
+            <div className="p-4 rounded-xl bg-surface-elevated border border-border text-center">
+              <p className="text-2xl font-bold text-success">
+                {Math.round(gradeData.reduce((s, g) => s + g.average, 0) / gradeData.length * 10) / 10}
+              </p>
+              <p className="text-xs text-text-muted mt-1">Moyenne générale</p>
+            </div>
+            <div className="p-4 rounded-xl bg-surface-elevated border border-border text-center">
+              <p className="text-2xl font-bold text-primary">
+                {gradeData.filter(g => g.average >= 10).length}
+              </p>
+              <p className="text-xs text-text-muted mt-1">Modules réussis</p>
+            </div>
+            <div className="p-4 rounded-xl bg-surface-elevated border border-border text-center">
+              <p className="text-2xl font-bold text-warning">
+                {gradeData.filter(g => g.average < 10).length}
+              </p>
+              <p className="text-xs text-text-muted mt-1">Modules en dessous</p>
             </div>
           </div>
         </div>
-        <div className="flex flex-col sm:flex-row items-center gap-8">
-          <div className="h-56 w-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={resourceUsage}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={55}
-                  outerRadius={85}
-                  paddingAngle={4}
-                  dataKey="value"
-                >
-                  {resourceUsage.map((_, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                      fillOpacity={0.85}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="space-y-3">
-            {resourceUsage.map((item, i) => (
-              <div key={i} className="flex items-center gap-3 min-w-[180px]">
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: COLORS[i] }}
-                />
-                <span className="text-sm text-foreground flex-1">{item.name}</span>
-                <span className="text-sm font-semibold text-foreground">{item.value}%</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </motion.div>
+      )}
     </div>
   );
 }

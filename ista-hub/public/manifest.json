@@ -1,0 +1,80 @@
+{
+  "name": "ISTA Hub - Gestion Académique",
+  "short_name": "ISTA Hub",
+  "description": "Plateforme moderne de gestion académique de l'ISTA Kasba Tadla (OFPPT). Suivez vos notes, assiduité, emploi du temps et opportunités.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#090E1A",
+  "theme_color": "#3B82F6",
+  "categories": ["education", "productivity"],
+  "lang": "fr-FR",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/images/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/pwa-icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tableau de Bord",
+      "short_name": "Dashboard",
+      "description": "Accéder à votre tableau de bord",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/images/pwa-icon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Emploi du Temps",
+      "short_name": "Planning",
+      "description": "Consulter l'emploi du temps",
+      "url": "/schedules",
+      "icons": [
+        {
+          "src": "/images/pwa-icon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "short_name": "Notes",
+      "description": "Consulter vos notes",
+      "url": "/grades",
+      "icons": [
+        {
+          "src": "/images/pwa-icon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Événements",
+      "short_name": "Events",
+      "description": "Voir les événements à venir",
+      "url": "/events",
+      "icons": [
+        {
+          "src": "/images/pwa-icon.svg",
+          "sizes": "any"
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-[var(--radius-card)] border border-border bg-surface text-foreground shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover hover:border-border-hover",
+      "surface-card hover:-translate-y-0.5",
       className
     )}
     {...props}

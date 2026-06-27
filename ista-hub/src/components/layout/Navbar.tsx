@@ -1,11 +1,14 @@
 "use client";
 
 import { useAuth } from "@/components/providers/AuthProvider";
-import { Bell, LogOut, ChevronDown, Search } from "lucide-react";
+import { Bell, LogOut, ChevronDown, Bot } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+
+const CommandPalette = dynamic(() => import("@/components/ui/command-palette").then((m) => m.CommandPalette), { ssr: false });
 
 export default function Navbar() {
   const { user, profile, signOut } = useAuth();
@@ -31,21 +34,26 @@ export default function Navbar() {
 
   return (
     <header className="glass sticky top-0 z-20 flex items-center justify-between h-14 px-4 sm:px-6 border-b border-border">
-      <div className="hidden md:flex items-center gap-2 max-w-md w-full relative">
-        <Search className="absolute left-3 text-text-muted w-4 h-4 pointer-events-none" />
-        <input
-          type="text"
-          placeholder="Rechercher..."
-          className="w-full pl-9 pr-4 py-1.5 border border-input rounded-[var(--radius-button)] text-sm bg-surface/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-foreground placeholder:text-text-muted"
-        />
+      <div className="flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2 max-w-md w-full">
+          <CommandPalette />
+        </div>
       </div>
 
-      <div className="flex md:hidden font-extrabold text-lg text-foreground">
+      <div className="flex md:hidden font-bold text-base text-foreground ml-12">
         ISTA Hub
       </div>
 
       <div className="flex items-center gap-1 ml-auto">
         <ThemeSwitcher />
+
+        <Link
+          href="/assistant"
+          className="p-2 text-text-secondary hover:text-foreground hover:bg-surface-elevated rounded-lg transition-colors cursor-pointer"
+          aria-label="Assistant IA"
+        >
+          <Bot size={18} />
+        </Link>
 
         <Link
           href="/notifications"
@@ -92,7 +100,7 @@ export default function Navbar() {
                 </span>
               </div>
               <Link
-                href="/profiles"
+                href="/profile"
                 className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-primary/5 w-full text-left transition-colors font-medium"
               >
                 Mon Profil

@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 export default function ScrollReveal() {
   const pathname = usePathname();
+  const mutationRef = useRef<MutationObserver | null>(null);
 
   useEffect(() => {
+    const revealElements = document.querySelectorAll(".reveal");
+    if (revealElements.length === 0) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -24,19 +28,19 @@ export default function ScrollReveal() {
       });
     };
 
-    // Initial run
     observeElements();
 
-    // Create a mutation observer to re-observe elements if DOM changes
-    const mutationObserver = new MutationObserver(() => {
+    mutationRef.current = new MutationObserver(() => {
       observeElements();
     });
 
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    mutationRef.current.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       observer.disconnect();
-      mutationObserver.disconnect();
+      if (mutationRef.current) {
+        mutationRef.current.disconnect();
+      }
     };
   }, [pathname]);
 

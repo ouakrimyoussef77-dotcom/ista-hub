@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /settings
+Disallow: /users
+Disallow: /insights
+
+Sitemap: https://ista-hub.vercel.app/sitemap.xml

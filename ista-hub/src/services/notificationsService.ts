@@ -28,52 +28,35 @@ export const notificationsService = {
   },
 
   async markAsRead(supabase: SupabaseClient<Database>, id: number) {
-    const { data, error } = await (supabase.from("notifications") as unknown as {
-      update: (values: { is_read: boolean }) => {
-        eq: (column: "id", value: number) => {
-          select: () => {
-            single: () => Promise<{ data: DbNotification | null; error: unknown }>;
-          };
-        };
-      };
-    }).update({ is_read: true }).eq("id", id).select().single();
+    const { data, error } = await (supabase.from("notifications") as any)
+      .update({ is_read: true })
+      .eq("id", id)
+      .select()
+      .single();
 
     if (error) throw error;
     return data;
   },
 
   async markAllAsRead(supabase: SupabaseClient<Database>, userId: string) {
-    const res = await (supabase.from("notifications") as unknown as {
-      update: (values: { is_read: boolean }) => {
-        eq: (column: "user_id", value: string) => {
-          eq: (column2: "is_read", value2: boolean) => {
-            select: () => Promise<{ data: DbNotification[] | null; error: unknown }>;
-          };
-        };
-      };
-    })
+    const { data, error } = await (supabase.from("notifications") as any)
       .update({ is_read: true })
       .eq("user_id", userId)
       .eq("is_read", false)
       .select();
 
-    if (res.error) throw res.error;
-    return res.data || [];
+    if (error) throw error;
+    return data || [];
   },
 
   async create(supabase: SupabaseClient<Database>, notification: DbNotificationInsert) {
-    const res = await (supabase.from("notifications") as unknown as {
-      insert: (values: DbNotificationInsert[]) => {
-        select: () => {
-          single: () => Promise<{ data: DbNotification | null; error: unknown }>;
-        };
-      };
-    })
-      .insert([notification])
+    const { data, error } = await supabase
+      .from("notifications")
+      .insert([notification] as any)
       .select()
       .single();
 
-    if (res.error) throw res.error;
-    return res.data;
+    if (error) throw error;
+    return data;
   },
 };

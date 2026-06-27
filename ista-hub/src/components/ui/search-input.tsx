@@ -33,6 +33,7 @@ export function SearchInput({
           type="button"
           onClick={() => onChange("")}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground transition-colors cursor-pointer"
+          aria-label="Effacer la recherche"
         >
           <X size={14} />
         </button>

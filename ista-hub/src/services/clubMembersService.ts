@@ -35,25 +35,11 @@ export const clubMembersService = {
   },
 
   async joinClub(supabase: SupabaseClient<Database>, clubId: number, userId: string) {
-    const { data, error } = await (supabase.from("club_members") as unknown as {
-      insert: (
-        values: ClubMemberInsert[]
-      ) => {
-        select: () => {
-          single: () => Promise<{
-            data: ClubMember | null;
-            error: { message: string } | null;
-          }>;
-        };
-      };
-    }).insert([
-      {
-        club_id: clubId,
-        user_id: userId,
-      } as unknown as ClubMemberInsert,
-    ])
-    .select()
-    .single();
+    const { data, error } = await supabase
+      .from("club_members")
+      .insert([{ club_id: clubId, user_id: userId }] as any)
+      .select()
+      .single();
 
     if (error) throw error;
     return data;

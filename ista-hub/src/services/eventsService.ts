@@ -49,28 +49,22 @@ export const eventsService = {
   },
 
   async create(supabase: SupabaseClient<Database>, event: EventInsert) {
-    const { data, error } = await (supabase.from("events") as unknown as {
-      insert: (values: EventInsert[]) => {
-        select: () => {
-          single: () => Promise<{ data: Event | null; error: unknown }>;
-        };
-      };
-    }).insert([event]).select().single();
+    const { data, error } = await supabase
+      .from("events")
+      .insert([event] as any)
+      .select()
+      .single();
 
     if (error) throw error;
     return data;
   },
 
   async update(supabase: SupabaseClient<Database>, id: number, event: EventUpdate) {
-    const { data, error } = await (supabase.from("events") as unknown as {
-      update: (values: EventUpdate) => {
-        eq: (column: "id", value: number) => {
-          select: () => {
-            single: () => Promise<{ data: Event | null; error: unknown }>;
-          };
-        };
-      };
-    }).update(event).eq("id", id).select().single();
+    const { data, error } = await (supabase.from("events") as any)
+      .update(event)
+      .eq("id", id)
+      .select()
+      .single();
 
     if (error) throw error;
     return data;

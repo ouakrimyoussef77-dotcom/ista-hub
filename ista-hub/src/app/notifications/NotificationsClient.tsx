@@ -6,9 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import { notificationsService, DbNotification } from "@/services/notificationsService";
 import { Bell, Check, CheckSquare, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { PageHeader } from "@/components/ui/page-header";
 
 interface NotificationsClientProps {
@@ -23,6 +23,7 @@ export default function NotificationsClient({ initialNotifications }: Notificati
   // Real-time subscribe to new user notifications
   useEffect(() => {
     if (!user) return;
+    if (typeof window === "undefined" || typeof WebSocket === "undefined") return;
 
     const channel = supabase
       .channel(`user-notifications-${user.id}`)
@@ -86,16 +87,11 @@ export default function NotificationsClient({ initialNotifications }: Notificati
         }
       />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+      <div
         className="bg-surface/90 border border-border rounded-[28px] p-6 shadow-sm backdrop-blur-md max-w-4xl"
       >
         {notifications.length === 0 ? (
-          <div className="text-center py-16 text-text-secondary text-sm font-semibold select-none">
-            Vous n{`'`}avez aucune notification pour le moment.
-          </div>
+          <EmptyState icon={<Bell />} title="Aucune notification" description="Vous n'avez aucune notification pour le moment." compact />
         ) : (
           <div className="divide-y divide-border">
             {notifications.map((n) => (
@@ -147,7 +143,7 @@ export default function NotificationsClient({ initialNotifications }: Notificati
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -78,3 +78,39 @@ export function getStatusColor(status: string): string {
       return "secondary";
   }
 }
+
+export function isValidImageUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+
+  // Reject common garbage placeholder strings
+  const lower = trimmed.toLowerCase();
+  if (lower === "ex" || lower === "null" || lower === "undefined" || lower === "placeholder") {
+    return false;
+  }
+
+  // Accept valid relative URLs starting with / (excluding //)
+  if (trimmed.startsWith("/")) {
+    return trimmed.length > 1 && !trimmed.startsWith("//");
+  }
+
+  // Accept valid absolute http/https URLs only if they match allowed hostnames configured in next.config.ts
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return false;
+    }
+    const hostname = parsed.hostname.toLowerCase();
+    const isAllowed = 
+      hostname === "supabase.co" || 
+      hostname.endsWith(".supabase.co") ||
+      hostname === "supabase.in" ||
+      hostname.endsWith(".supabase.in");
+      
+    return isAllowed;
+  } catch (e) {
+    return false;
+  }
+}
+

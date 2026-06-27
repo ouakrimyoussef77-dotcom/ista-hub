@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { profilesService } from "@/services/profilesService";
+import { redirect } from "next/navigation";
 import DashboardShell from "@/components/layout/DashboardShell";
 import ProfilesClient from "./ProfilesClient";
+import { profilesService } from "@/services/profilesService";
+
+export const metadata: Metadata = {
+  title: "Profils",
+  description: "Consultez les profils des stagiaires, formateurs et administrateurs.",
+};
 
 export default async function ProfilesPage() {
   const supabase = await createClient();

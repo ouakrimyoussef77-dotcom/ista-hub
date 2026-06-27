@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { profilesService } from "@/services/profilesService";
 import { attendanceService } from "@/services/attendanceService";
+import { logger } from "@/lib/logger";
 import DashboardShell from "@/components/layout/DashboardShell";
 import AttendanceClient from "./AttendanceClient";
+
+export const metadata: Metadata = {
+  title: "Assiduité",
+  description: "Suivi d'assiduité : marquez les présences, consultez les statistiques et justifiez les absences.",
+};
 
 export default async function AttendancePage() {
   const supabase = await createClient();
@@ -35,7 +42,7 @@ export default async function AttendancePage() {
       studentStats = await attendanceService.getStats(supabase, user.id);
     }
   } catch (err: any) {
-    console.error("Attendance query failure:", {
+    logger.error("Attendance query failure:", {
       code: err.code || "UNKNOWN",
       message: err.message || "Unknown error",
       details: err.details || null,
@@ -62,6 +69,7 @@ export default async function AttendancePage() {
         students={students}
         initialAttendance={initialAttendance}
         studentStats={studentStats}
+        initialDate={new Date().toISOString()}
       />
     </DashboardShell>
   );
